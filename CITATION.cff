@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this paper or its verification certificate, please cite it using the metadata below."
+title: "Symbolic Rigidity, Edit-Distance Lower Bounds, and String-Attractor Uncertainty for Piecewise-Affine Integer Maps"
+type: software
+authors:
+  - alias: "JMDJYS"
+repository-code: "https://github.com/JMDJYS/symbolic-rigidity-affine-maps"
+keywords:
+  - collatz-conjecture
+  - number-theory
+  - combinatorics-on-words
+  - string-attractors
+  - linear-forms-in-logarithms
+  - computer-assisted-proof
+license: MIT

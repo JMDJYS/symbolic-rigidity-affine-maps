@@ -1,0 +1,1568 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks[2]
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{Symbolic Rigidity, Edit-Distance Lower Bounds, and\\
+String-Attractor Uncertainty for Piecewise-Affine Integer Maps}
+\hypersetup{pdftitle={Symbolic Rigidity, Edit-Distance Lower Bounds, and
+String-Attractor Uncertainty for Piecewise-Affine Integer Maps}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $T:D\to\Z_{\ge 1}$ be a two-branch $q$-adic piecewise-affine integer
+map defined on the disjoint union $D=S_0\sqcup S_1\subseteq\Z_{\ge 1}$ of
+the two congruence classes $S_i=\{x\in\Z_{\ge 1}:p_i x+c_i\equiv 0\pmod q\}$
+with branches $T_0(x)=(p_0 x+c_0)/q$ ($x\in S_0$) and $T_1(x)=(p_1 x+c_1)/q$
+($x\in S_1$), where $q\ge 2$, $1\le p_0<q<p_1$, $\gcd(p_0 p_1,q)=1$,
+$c_0\ge 0$, $c_1\ge 1$, and $c_0 p_1\not\equiv c_1 p_0\pmod q$ (a total map
+$D=\Z_{\ge 1}$ precisely when $q=2$, and a partial map for $q\ge 3$).
+Put $\kappa=\ln(p_1/p_0)/\ln q>0$ and $\theta=\ln(q/p_0)/\ln(p_1/p_0)\in(0,1)$.
+We establish a combinatorial-arithmetic rigidity framework connecting periodic and
+bounded-drawdown orbits of $T$ remaining in~$D$ to dictionary compression, edit distance, and
+linear forms in logarithms. First, via a seam-pinning lemma for Kempa--Prezza
+string attractors $\gamma(w)$ and a cyclic run-transition bound for the
+ascending-run (local-minima) count $K_{01}(w)$, we prove the range--complexity
+uncertainty relations $(\gamma(w)+1)(1+\lfloor\log_q(M-m)\rfloor)\ge t$ and
+$2K_{01}(w)\lfloor\log_q(M-m)\rfloor\ge t-2$; combining these with
+Baker--W\"ustholz/Matveev bounds yields $\gamma(w),z(w),g(w),K_{01}(w)=\Omega(t/\log t)$
+whenever $M/m$ is polynomially bounded in~$t$. Second, using monotone Wagner--Fischer traces,
+we upgrade Hamming bounds to the full Levenshtein edit distance (allowing
+unequal word lengths) and prove $d_{\mathrm{edit}}(w,v)\ge\sqrt{2t/\kappa}-O(1+\log t)$
+against every mechanical word $v$ of slope $s/t$, together with $\Omega(\sqrt{t/\kappa})$
+bounds against linear-complexity tame words (and block cut-and-paste edits at
+matching length and weight). Third,
+we determine the exact narrow-band dimer bijection horizon
+$H_{\mathrm{bij}}=(p_1/p_0)\min(q/p_0,p_1/q)$ and prove a growth trichotomy for
+divergent orbits with bounded drawdown $\max_{i\le j}x_i\le H x_j$, testing the
+cycle framework on genuine nontrivial cycles of $5x+1$ ($M/m=16$ and $108/17$).
+Finally, specializing to the classical shortcut Collatz map $(p_0,q,p_1)=(1,2,3)$,
+we give a completely computer-free effective Salikhov homogeneous lower bound
+$t\ln 2-s\ln 3>t^{-4.1624}$ for $t\ge 2^{70000}$ via Schoenfeld's explicit
+Chebyshev estimate, derive constant-free complexity and local-minima lower
+bounds valid for every nontrivial cycle, and certify via dual-engine
+cross-audited rational continued fractions ($20{,}522$ upper convergents) that
+every positive integer Collatz cycle other than $\{1,2\}$ satisfies
+$M/m>3711/1000=3.711$.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.}
+11B83, 11J86, 68R15, 37P05.
+
+\noindent\textit{Keywords.}
+Piecewise-affine maps, Collatz cycles, string attractors, LZ77 complexity,
+Levenshtein edit distance, mechanical words, Salikhov's integral method.
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A central obstacle in studying periodic and divergent orbits of Collatz-type
+maps is that individual trajectories can realize complex symbolic itineraries
+while remaining constrained globally by $q$-adic congruence carry and archimedean
+height balance. The purpose of this paper is to isolate a set of symbolic,
+combinatorial, and Diophantine rigidity tools that operate on general
+two-branch $q$-adic piecewise-affine integer systems, and to instantiate them
+with fully explicit rational bounds in the classical $3x+1$ setting.
+
+\begin{definition}[Two-rate $q$-adic affine integer system]\label{def:system}
+Fix integers $q\ge 2$ and $1\le p_0<q<p_1$ with $\gcd(p_0 p_1,q)=1$, and fix
+integers $c_0\ge 0$ and $c_1\ge 1$ satisfying $c_0 p_1\not\equiv c_1 p_0\pmod q$.
+Define the two congruence-selected integrality classes
+\[
+ S_0:=\{x\in\Z_{\ge 1}: p_0 x+c_0\equiv 0\pmod q\},\qquad
+ S_1:=\{x\in\Z_{\ge 1}: p_1 x+c_1\equiv 0\pmod q\}.
+\]
+Since $\gcd(p_0 p_1,q)=1$ and $c_0 p_1\not\equiv c_1 p_0\pmod q$, $S_0$ and $S_1$
+are disjoint single residue classes modulo~$q$. Set the domain
+$D:=S_0\sqcup S_1\subseteq\Z_{\ge 1}$ and consider the map $T:D\to\Z_{\ge 1}$
+given by
+\begin{equation}\label{eq:system-map}
+ T(x)=
+ \begin{cases}
+  (p_0 x+c_0)/q, & x\in S_0,\\
+  (p_1 x+c_1)/q, & x\in S_1.
+ \end{cases}
+\end{equation}
+When $q=2$, the two disjoint residue classes cover all of $\Z_{\ge 1}$, so
+$D=\Z_{\ge 1}$ and $T$ is a total map; when $q\ge 3$, $T$ is a partial map on
+$D\subsetneq\Z_{\ge 1}$, and all orbit segments, cycles, and divergent orbits
+considered below are understood to remain inside~$D$ (that is, $x_i\in D$ for
+every step~$i$ at which $T(x_i)$ is applied). To each finite orbit segment
+$(x_0,x_1,\ldots,x_L)$ with $x_i\in D$ and $x_{i+1}=T(x_i)$ ($0\le i<L$) we
+associate its binary itinerary $w=w_0 w_1\cdots w_{L-1}\in\{0,1\}^L$ defined by
+$x_i\in S_{w_i}$. Set the logarithmic dispersion rate and critical frequency
+\[
+ \kappa:=\frac{\ln(p_1/p_0)}{\ln q}>0,
+ \qquad
+ \theta:=\frac{\ln(q/p_0)}{\ln(p_1/p_0)}\in(0,1).
+\]
+\end{definition}
+
+\begin{remark}[Range of $\kappa$ and $q=2$ versus $q\ge 3$]\label{rem:kappa}
+Because each $S_i$ is a single residue class modulo~$q$, a total two-branch map
+($D=\Z_{\ge 1}$) forces $q=2$ and hence $p_0=1$ and $\kappa=\log_2 p_1>1$ (as in
+$3x+1$ and $5x+1$). For partial maps with $q\ge 3$, the standing inequality
+$1\le p_0<q<p_1$ still guarantees $p_1/p_0>1$ and $\kappa>0$, while $\kappa>1$
+holds if and only if $p_1>p_0 q$. For example, $(p_0,q,p_1,c_0,c_1)=(2,5,6,0,1)$
+satisfies $\gcd(p_0 p_1,q)=1$, $c_0 p_1\not\equiv c_1 p_0\pmod 5$
+($S_0=5\Z_{\ge 1}$, $S_1=5\Z_{\ge 0}+4$), and $2<5<6$ while
+$\kappa=\ln 3/\ln 5<1$. Every theorem below holds for all orbits remaining in~$D$
+and all $\kappa>0$, with no assumption $\kappa>1$.
+\end{remark}
+
+Throughout, a \emph{minimal cycle of period $t\ge 2$} (or simply a
+\emph{minimal cycle}) of a general system~\eqref{eq:system-map} is a periodic
+orbit of distinct positive integers $x_0,\ldots,x_{t-1}\in D$ with
+$x_{i+1\bmod t}=T(x_i)$ and $t\ge 2$, weight $s=\sum_{i=0}^{t-1}w_i$,
+minimum $m=\min_i x_i$, and maximum $M=\max_i x_i$. Fixed points ($t=1$) are excluded by $t\ge 2$;
+Theorems~\ref{thm:uncertainty}, \ref{thm:edit}, and~\ref{thm:narrow-general}
+hold for every minimal cycle of period $t\ge 2$ without exception (including
+the classical Collatz cycle $1\mapsto 2\mapsto 1$, for which $t=2$, $s=1$,
+$m=1$, $M=2$, and $M/m=2$). For the classical shortcut Collatz map itself,
+a positive integer cycle is called \emph{nontrivial} if it is distinct from
+the standard cycle $\{1,2\}$ (equivalently, $m>1$).
+In Section~\ref{sec:prelim} we observe that $\gcd(p_0 p_1,q)=1$ automatically
+forces $\theta\notin\Q$, $1\le s\le t-1$, $M-m\gg t^{(\log_2 q)/H_2(\theta)}$,
+and an effective polynomial ceiling $m\le C' t^{\mu+1}$ from linear forms in
+logarithms.
+
+Our first main theorem links the dynamic range of a cycle to its algorithmic
+compressibility via Kempa--Prezza string attractors $\gamma(w)$~\cite{KempaPrezza2018}.
+
+\begin{theorem}[Range--attractor uncertainty principle]\label{thm:uncertainty}
+Let $w\in\{0,1\}^t$ be the binary itinerary of a minimal cycle of period
+$t\ge 2$ of a system~\eqref{eq:system-map}, with minimum $m$ and maximum $M$. Then
+\begin{equation}\label{eq:uncertainty-exact}
+ \bigl(\gamma(w)+1\bigr)\bigl(1+\lfloor\log_q(M-m)\rfloor\bigr)\;\ge\; t.
+\end{equation}
+Consequently, for the effective logarithmic-form exponent $\mu=\mu(p_0,q,p_1)>0$
+of Lemma~\ref{lem:matveev},
+\begin{equation}\label{eq:uncertainty-log}
+ \bigl(\gamma(w)+1\bigr)\Bigl(\log_q(M/m)+(\mu+1)\log_q t+O_{p_0,q,p_1,c_0,c_1}(1)\Bigr)
+ \;\ge\; t.
+\end{equation}
+In particular, along any family of minimal cycles ($t\ge 2$) satisfying a
+polynomial dynamic-range bound $M/m\le t^C$, the string-attractor size $\gamma(w)$,
+greedy self-overlapping LZ77 phrase count $z(w)$, and smallest SLP grammar size
+$g(w)$ all satisfy
+\[
+ g(w)\;\ge\; z(w)\;\ge\; \gamma(w)\;\gg_{C,p_0,q,p_1,c_0,c_1}\;\frac{t}{\log t}.
+\]
+\end{theorem}
+
+Note carefully the conditional nature of the linear-over-log conclusion:
+if $M/m$ grows faster than polynomially in~$t$, \eqref{eq:uncertainty-exact}
+shows precisely how much dynamic range must compensate for low symbolic
+complexity.
+
+Our second main result strengthens fixed-position Hamming bounds to the full
+Levenshtein edit distance $d_{\mathrm{edit}}(w,v)$ (allowing arbitrary single-letter
+insertions, deletions, and substitutions, and unequal word lengths) and, at
+matching length and weight, to block cut-and-paste rearrangements $d_{\mathrm{cp}}(w,v)$.
+
+\begin{theorem}[Levenshtein edit rigidity]\label{thm:edit}
+Let $w\in\{0,1\}^t$ be the itinerary of a minimal cycle of period $t\ge 2$
+of~\eqref{eq:system-map} with $s$ branch-$1$ steps.
+\begin{enumerate}
+\item For every mechanical word $v\in\{0,1\}^n$ of arbitrary length $n\ge 1$ and
+slope $s/t$,
+\begin{equation}\label{eq:edit-same-slope}
+ d_{\mathrm{edit}}(w,v)\;\ge\;\sqrt{\frac{2t}{\kappa}}-O_{p_0,q,p_1,c_0,c_1}(1+\log t).
+\end{equation}
+\item More generally, let $v\in\{0,1\}^n$ ($n\ge 1$) be any $(\delta_0,K_0,K_1)$-tame
+word ($\delta_0,K_0,K_1\ge 0$), meaning there exists $\alpha\in[0,1]$ such that every
+contiguous subword $J$ of $v$ satisfies the \emph{two-sided} discrepancy bound
+\[
+ -\delta_0 \;\le\; \sum_{i\in J}(v_i-\alpha) \;\le\; \delta_0
+ \qquad\bigl(\text{i.e., }\lvert\textstyle\sum_{i\in J}(v_i-\alpha)\rvert\le\delta_0\bigr)
+\]
+and $p_v(L)\le K_0 L+K_1$ for all $L\ge 1$. Then
+\begin{equation}\label{eq:edit-tame}
+ d_{\mathrm{edit}}(w,v)\;\ge\;\sqrt{\frac{t}{\kappa}}-O_{\delta_0,K_0,K_1,p_0,q,p_1,c_0,c_1}(1+\log t).
+\end{equation}
+\item If, moreover, $v\in\{0,1\}^t$ is a $(\delta_0,K_0,K_1)$-tame word of the
+same length $t$ and weight $|v|_1=s$ as $w$, then the block cut-and-paste
+distance satisfies
+\[
+ d_{\mathrm{cp}}(w,v)\;\gg_{\delta_0,K_0}\;\sqrt{\frac{t}{\kappa}}
+ -O_{\delta_0,K_0,K_1,p_0,q,p_1,c_0,c_1}(1+\log t).
+\]
+\end{enumerate}
+\end{theorem}
+
+For a letter-to-letter binary projection $v=\pi(\tilde{v})\in\{0,1\}^n$ of a
+$d$-dimensional hypercube billiard word $\tilde{v}\in\{1,\ldots,d\}^n$
+($d\ge 3$) with $p_{\tilde{v}}(L)=\Theta(L^{d-1})$~\cite{Baryshnikov1995,Bedaride2003},
+we have $p_v(L)\le p_{\tilde{v}}(L)=O_d(L^{d-1})$ and bounded balance;
+Remark~\ref{rem:billiard} records the corresponding dimension-dependent bound
+$\Omega_d(t^{\min(1/2,1/(d-1))})$.
+
+Our third result generalizes the narrow-band dimer bijection and the
+bounded-drawdown growth trichotomy to general parameters $(p_0,q,p_1)$.
+
+\begin{theorem}[General narrow-band dimer structure and bounded drawdown]\label{thm:narrow-general}
+For any system~\eqref{eq:system-map} with $c_0=0$ or general bounded $c_0,c_1$:
+\begin{enumerate}
+\item In $\log_{p_1/p_0}$ coordinates, two-representative non-adjacency in the
+ideal narrow strip holds up to $b<\min(\theta,1-\theta)$, defining the
+\emph{structural dimer bijection horizon}
+\[
+ H_{\mathrm{bij}}:=\frac{p_1}{p_0}\min\!\left(\frac{q}{p_0},\frac{p_1}{q}\right).
+\]
+For $b\in[0,\min(\theta,1-\theta))$, the ideal narrow-strip factor count
+$\Sigma_b(L)$ satisfies $|\Sigma_b(L)|\le 4(L+1)2^{N_b(L+1)}$ and topological
+entropy $\lim_{L\to\infty}L^{-1}\log_2|\Sigma_b(L)|=b$. The same upper bound
+$|\Sigma_b(L)|\le 4(L+1)2^{N_b(L+1)}$ remains valid for all $0\le b<1$
+($H<(p_1/p_0)^2$).
+\item On any divergent orbit $(x_j)_{j\ge 0}$ remaining in~$D$ ($x_j\in D$ and $x_{j+1}=T(x_j)$ for all $j\ge 0$) satisfying bounded drawdown
+$g(j)\le x_j\le H g(j)$ for a nondecreasing function $g(j)\to\infty$ (equivalently
+$\max_{i\le j}x_i\le H x_j$ on tails), suppose $\|a\theta\|\gg a^{-\mu_*}$ for
+some $\mu_*>1$ and all integers $a\ge 1$. Then:
+\begin{enumerate}
+\item[(a)] if $1\le H<p_1/p_0$, then $\ln g(j)\gg_H j$;
+\item[(b)] if $H=p_1/p_0$, then $\ln g(j)\gg j^{1/(\mu_*+2)}$, and along an
+infinite subsequence $\ln g(j)\gg j^{1/3}$;
+\item[(c)] if $p_1/p_0<H<(p_1/p_0)^2$ with $\beta=\log_{p_1/p_0}H-1$, then
+\[
+ g(j)\;\ge\; j^{(\log_2 q)/\beta}
+ \exp\!\bigl(-C_H(\ln j)^{1-1/\mu_*}\bigr)
+\]
+for a constant $C_H>0$ and all sufficiently large~$j$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+We carefully distinguish the combinatorial horizon $H_{\mathrm{bij}}$ from the
+asymptotic cycle-exclusion threshold $H_{\mathrm{excl}}=(p_1/p_0)^{1+\min(1,(\log_2 q)/(\mu+1))}$.
+For $(p_0,q,p_1,c_0,c_1)=(1,2,5,0,1)$ (the $5x+1$ map), Section~\ref{sec:narrow}
+exhibits two genuine minimal cycles ($t=7,s=3$, $m=13\to M=208$ with $M/m=16$,
+and $m=17\to M=108$ with $M/m=108/17\approx 6.353<10=H_{\mathrm{bij}}$), showing
+concretely that $H_{\mathrm{bij}}$ governs symbolic dimer structure rather than
+short-period cycle nonexistence.
+
+Finally, for the classical shortcut Collatz map $(p_0,q,p_1,c_0,c_1)=(1,2,3,0,1)$,
+we replace the asymptotic Pad\'e exponent of~\cite{BondarevaLuchinSalikhov2018}
+and the classical $1987$ Rhin exponent used in cycle bounds~\cite{SimonsDeWeger2005}
+by a completely self-contained effective Salikhov bound and certify the full-length
+peak-to-valley lower bound $M/m>3711/1000=3.711$, excluding every nontrivial
+positive cycle with $M/m\le 3.711$ (i.e., all cycles with $M/m\le 3.711$ other
+than the standard cycle $\{1,2\}$).
+
+\begin{theorem}[Effective Salikhov bound and full-length Collatz cycle bound]\label{thm:collatz-main}
+\leavevmode
+\begin{enumerate}
+\item For all integers $t,s\ge 1$ with $\log_2 3<t/s<2$ and $t\ge 2^{70000}$,
+\[
+ t\ln 2-s\ln 3 > t^{-4.1624}.
+\]
+\item Under the classical shortcut Collatz map $T(x)=x/2$ ($x$ even) or
+$(3x+1)/2$ ($x$ odd), every positive integer cycle other than the standard
+cycle $\{1,2\}$ (equivalently, every cycle with minimum $m>1$) satisfies
+\[
+ \frac{M}{m} > \frac{3711}{1000} = 3.711.
+\]
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:collatz-main} relies on two external unconditional inputs:
+Ba\v{r}ina's verification $m\ge 2^{71}$~\cite{Barina2025} and Schoenfeld's
+explicit Chebyshev estimates~\cite[Theorem~$6^*$]{Schoenfeld1976}. Notably,
+Lemma~\ref{lem:salikhov-explicit} and Theorem~\ref{thm:collatz-main}(1) are
+proved completely by hand without computer assistance. The remaining finite
+reduction for $t<2^{70000}$ in Theorem~\ref{thm:collatz-main}(2)---comprising
+only two rational-rotation prefix-sum spans and the $20{,}522$ upper convergents
+of $\log_2 3$ below $2^{70000}$---is certified in pure integer arithmetic by two
+independent engines in \texttt{Symbolic\_Rigidity\_Verifier.py} (Modules~5 and~6,
+using distinct logarithmic identities and precisions, with reproducible
+checkpoints and SHA-256 transcript digest recorded in Section~\ref{subsec:audit}),
+while Modules~1--4 corroborate Theorems~\ref{thm:uncertainty}--\ref{thm:narrow-general}
+and Proposition~\ref{prop:local-minima}.
+
+\subsection{Relation to Prior Cycle and Complexity Results}\label{subsec:prior}
+
+Existing unconditional results on hypothetical Collatz cycles and narrow-band
+trajectories act primarily along three lines:
+\begin{enumerate}
+\item \emph{Minimum-state and total-period lower bounds.}
+Eliahou~\cite{Eliahou1993} combined modular arithmetic with continued fractions
+of $\log_2 3$ to prove $t\ge 17{,}087{,}915$, and modern exhaustive trajectory
+verifications up to $m\ge 2^{71}$ by Ba\v{r}ina~\cite{Barina2025} push minimum
+period bounds past $10^{11}$~\cite{Hercher2023}.
+\item \emph{Bounded local-minima (``$m$-cycle'') exclusions.}
+Pioneered by Steiner~\cite{Steiner1978} for $1$-cycles and extended by
+Simons and de~Weger~\cite{SimonsDeWeger2005} ($K_{\min}\le 68$, later $75$) and
+Hercher~\cite{Hercher2023} ($K_{\min}\le 91$), this method rules out nontrivial
+cycles having at most $K_{\min}$ local minima by combining continued fractions
+at small $K_{\min}$ with two-logarithm linear-form bounds (such as Rhin's Pad\'e
+bound~\cite{Rhin1987}). Because both the Diophantine threshold and the casework
+grow with $K_{\min}$, this axis does not constrain oscillatory cycles in which
+$t$ and $K_{\min}$ grow simultaneously.
+\item \emph{Located source counts and physical starting-band residence bounds.}
+Recent preprints of Weaver~\cite{Weaver145,Weaver210,Weaver223} investigate
+narrow-band Collatz dynamics via integer source counts, additive expansion, and
+odd-state occupation fractions: \cite{Weaver145} bounds trajectory residence
+times in fixed physical bands such as factor-$4$ and factor-$8$ intervals,
+\cite{Weaver210} bounds the proportion of odd cycle states exceeding $2m$, and
+\cite{Weaver223} characterizes exact first-exit horizons from the closed
+starting band $[x,9x/2]$ via adjacent mechanical exchanges.
+\end{enumerate}
+
+The present paper establishes a general symbolic-Diophantine rigidity framework
+around multiplicative dynamic range $M/m$, dictionary compression, and edit
+distance that advances beyond prior results in four concrete ways:
+\begin{itemize}
+\item \emph{Comparison with physical source-count and starting-band bounds.}
+Unlike~\cite{Weaver145,Weaver210,Weaver223}, which track odd-state occupation
+or finite-step residence inside a static Collatz interval $[X,HX]$ ($H\in\{4,9/2,8\}$),
+our strip language $\Sigma_b(L)$ encodes \emph{all} steps (both branch-$0$ and
+branch-$1$) of a general two-rate $q$-adic system~\eqref{eq:system-map} across
+all initial rotation phases $\phi\in[0,1)$. For divergent trajectories,
+Theorem~\ref{thm:narrow-general}(2) treats a \emph{moving} multiplicative
+drawdown envelope $\max_{i\le j}x_i\le H x_j$ across the full interval
+$1\le H<(p_1/p_0)^2$ ($H<9$ for $3x+1$, $H<25$ for $5x+1$) and proves a sharp
+three-regime growth trichotomy, while Theorems~\ref{thm:uncertainty}
+and~\ref{thm:edit} apply to cycles of \emph{arbitrary} $M/m$ with no narrow-band
+hypothesis. Crucially, local residence bounds alone do not exclude cycles across
+all periods; pairing uniform $\Sigma_b(L)$ counts with our explicit all-period
+lower bound on $\Lambda=t\ln 2-s\ln 3$ yields the global cycle exclusion
+$M/m>3.711$ for every period $t\ge 2$.
+\item \emph{Quantitative gain from effective Salikhov integrals.}
+Combining narrow-strip language growth with Rhin's irrationality
+exponent~\cite{Rhin1987} ($\mu_{\mathrm{Rhin}}\approx 7.616$) or the effective
+exponent $\approx 13.3$ used in~\cite{SimonsDeWeger2005} would cap the
+asymptotic height-ratio threshold at $3^{1+1/8.616}\approx 3.408$ or
+$3^{1+1/14.3}\approx 3.240$, respectively. Conversely, the improved
+symmetrized polynomial of Bondareva, Luchin, and
+Salikhov~\cite{BondarevaLuchinSalikhov2018} ($\mu=4.116201$, asymptotic horizon
+$3^{1+1/5.116201}\approx 3.71859$) is stated only asymptotically as $t\to\infty$
+and therefore cannot exclude finite-period cycles unconditionally.
+Lemma~\ref{lem:salikhov-explicit} and Theorem~\ref{thm:collatz-main}(1) establish
+an explicit, computer-free effective exponent $4.1624$ for all $t\ge 2^{70000}$
+(horizon $3^{1+1/5.1624}\approx 3.71145$), allowing Theorem~\ref{thm:collatz-main}(2)
+to certify $M/m>3.711$ across every period $t$.
+\item \emph{Direct bridge to local-minima counts and dictionary compression.}
+Proposition~\ref{prop:local-minima} and Corollary~\ref{cor:collatz-explicit}
+show that for any nontrivial Collatz cycle, the local-minima count $K_{\min}$
+satisfies $2K_{\min}(\log_2(M/m)+5.1624\log_2 t)>t-2$ with no unspecified
+constants. Thus any cycle with polynomially bounded $M/m\le t^C$ must have
+$K_{\min}=\Omega_C(t/\log t)$ local minima (already $K_{\min}>3.4\times 10^8$
+whenever $M/m\le 100$ at $t\ge 1.375\times 10^{11}$~\cite{Hercher2023}), while
+simultaneously forcing $\gamma(w),z(w),g(w)=\Omega_C(t/\log t)$ and
+$\Omega(\sqrt{t})$ Levenshtein distance from all tame and mechanical words.
+\item \emph{General $q$-adic framework and structural threshold separation.}
+Theorems~\ref{thm:uncertainty}--\ref{thm:narrow-general} hold for general
+two-branch $q$-adic systems (including partial maps with $q\ge 3$ and $\kappa<1$),
+and Remark~\ref{rem:5x1} uses genuine $5x+1$ cycles ($M/m=108/17<10=H_{\mathrm{bij}}$)
+to separate the exact dimer bijection threshold $H_{\mathrm{bij}}$ from
+asymptotic cycle exclusion.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Comparison of structural and narrow-band results on positive Collatz cycles ($m>1$) and orbits.}\label{tab:comparison}
+\vspace{4pt}
+\begin{tabular}{@{}p{4.1cm}p{2.7cm}p{2.7cm}p{4.9cm}@{}}
+\toprule
+ Approach & Regime covered & Diophantine input & Unconditional conclusion \\
+\midrule
+ Eliahou~\cite{Eliahou1993}; Ba\v{r}ina~\cite{Barina2025} & Small $m$ or $t$ & CF of $\log_2 3$ & $m\ge 2^{71}$, $t>1.37\times 10^{11}$ \\
+ Steiner~\cite{Steiner1978}; Simons--de Weger~\cite{SimonsDeWeger2005}; Hercher~\cite{Hercher2023} & Small $K_{\min}$ & Rhin~\cite{Rhin1987} / Baker & No cycle with $K_{\min}\le 91$ \\
+ Weaver~\cite{Weaver145,Weaver210,Weaver223} & Static bands $[X,HX]$ ($H\in\{4,9/2,8\}$) & Modular / local source counts & Finite-band residence \& odd-height fractions; no all-$t$ cycle exclusion \\
+ Narrow strip + Rhin~\cite{Rhin1987} & Asymptotic $t\to\infty$ & $\mu\approx 7.62$ (or $13.3$) & $M/m>3.408$ (or $3.240$) for large $t$ \\
+ Narrow strip + BLS~\cite{BondarevaLuchinSalikhov2018} & Ineffective $t\to\infty$ & Asymptotic $\mu=4.1162$ & $M/m>3.7185$ for $t\ge t_0$ (ineffective) \\
+ \textbf{This work (Thms.~\ref{thm:uncertainty}--\ref{thm:collatz-main}, Cor.~\ref{cor:collatz-explicit})} & \textbf{All $t\ge 2$, all $K_{\min}\ge 1$; moving drawdown} & \textbf{Effective Salikhov ($4.1624$) + dual CF} & \textbf{$M/m>3.711$ for all $t$; $\gamma,z,g,K_{\min}\gtrsim t/(\log_2(M/m)+5.1624\log_2 t)$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Arithmetic Preliminaries}\label{sec:prelim}
+
+Along any length-$L$ orbit segment $x_0,\ldots,x_{L-1}$ with itinerary
+$w=w_0\cdots w_{L-1}\in\{0,1\}^L$, iterating~\eqref{eq:system-map} yields the
+exact affine identity
+\begin{equation}\label{eq:affine-general}
+ q^L x_L = \left(\prod_{i=0}^{L-1} p_{w_i}\right)x_0 + C(w),
+ \qquad
+ C(w)=\sum_{i=0}^{L-1} c_{w_i} q^i \prod_{j=i+1}^{L-1} p_{w_j}.
+\end{equation}
+
+\begin{lemma}[$q$-adic injectivity and cycle diameter]\label{lem:injectivity}
+\leavevmode
+\begin{enumerate}
+\item If two trajectories remaining in~$D$ starting at $x_0,y_0\in D$ share the
+same itinerary $w\in\{0,1\}^L$ (with $x_i,y_i\in D$ for $0\le i<L$), then
+$q^L\mid(x_0-y_0)$.
+\item On any minimal cycle of period $t\ge 2$ with minimum $m$ and
+maximum $M$, taking $L=1+\lfloor\log_q(M-m)\rfloor$ guarantees that all $t$
+cyclic length-$L$ windows of its itinerary $w$ are pairwise distinct:
+$p_w^{\mathrm{cyc}}(L)=t$. Moreover,
+\begin{equation}\label{eq:diameter}
+ M-m \;\gg_{p_0,q,p_1,c_0,c_1}\; t^{(\log_2 q)/H_2(\theta)},
+\end{equation}
+where $H_2(u)=-u\log_2 u-(1-u)\log_2(1-u)$ is the binary entropy function.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Subtracting~\eqref{eq:affine-general} for $x_0$ and $y_0$ cancels $C(w)$ and
+gives $q^L(x_L-y_L)=\bigl(\prod_{i=0}^{L-1} p_{w_i}\bigr)(x_0-y_0)$. Since
+$\gcd(p_0 p_1,q)=1$, we obtain $q^L\mid(x_0-y_0)$. If $L=1+\lfloor\log_q(M-m)\rfloor$,
+then $q^L>M-m\ge |x_0-y_0|$ for any two cycle elements $x_0\ne y_0$, forcing
+$x_0=y_0$; hence all $t$ cyclic windows are distinct.
+
+For~\eqref{eq:diameter}, let $\Lambda=t\ln q-(t-s)\ln p_0-s\ln p_1$. Taking logs
+of $x_{i+1}/x_i=(p_{w_i}/q)(1+c_{w_i}/(p_{w_i}x_i))$ and summing over a cycle gives
+\begin{equation}\label{eq:cycle-product}
+ \Lambda = \sum_{i=0}^{t-1}\ln\!\left(1+\frac{c_{w_i}}{p_{w_i}x_i}\right) > 0,
+ \qquad
+ \Lambda \le \sum_{i=0}^{t-1}\frac{c_*}{p_0 x_i} \le \frac{c_*}{p_0}(1+\ln t),
+\end{equation}
+where $c_*=\max(c_0,c_1)\ge 1$, because the $t$ cycle states are pairwise distinct
+positive integers and thus $\sum_{i=0}^{t-1} x_i^{-1}\le \sum_{r=1}^t r^{-1}\le 1+\ln t$.
+Note that $\Lambda>0$ implies $s/t<\theta$. Writing $\tau:=\log_2(\theta/(1-\theta))$
+gives $2^\tau=\theta/(1-\theta)$ and $\log_2(1+2^\tau)=-\log_2(1-\theta)$.
+Averaging $2^{\tau k}$ across the $t$ cyclic length-$L$ windows (mean $1$-count $Ls/t$)
+by Jensen's inequality and summing over all $\{0,1\}^L$ yields
+\[
+ t\,2^{\tau L s/t} \le \sum_{u\in\{0,1\}^L} 2^{\tau |u|_1} = (1+2^\tau)^L.
+\]
+Thus $\log_2 t\le L\bigl(\log_2(1+2^\tau)-\tau s/t\bigr)$. When $s/t=\theta$, the
+right-hand factor equals $H_2(\theta)$. Using $\theta-s/t=\Lambda/(t\ln(p_1/p_0))$
+and~\eqref{eq:cycle-product}, we obtain
+$\log_2 t\le L\bigl(H_2(\theta)+O((1+\ln t)/t)\bigr)$. Since $M-m\ge q^{L-1}$,
+\eqref{eq:diameter} follows.
+\end{proof}
+
+\begin{lemma}[Automatic irrationality and logarithmic-form floor]\label{lem:matveev}
+Under Definition~\ref{def:system}:
+\begin{enumerate}
+\item $\theta=\ln(q/p_0)/\ln(p_1/p_0)$ is irrational.
+\item Every minimal cycle of period $t\ge 2$ has $1\le s\le t-1$ and
+satisfies
+\begin{equation}\label{eq:cycle-floor}
+ \Lambda \ge c_{\mathrm{BW}}\,t^{-\mu},\qquad
+ m \le \frac{c_*}{p_0 c_{\mathrm{BW}}}\,t^{\mu+1}
+\end{equation}
+for an explicit constant $c_{\mathrm{BW}}>0$ and exponent $\mu=\mu(p_0,q,p_1)>0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose $\theta=u/v\in\Q$ with integers $u,v\ge 1$. Then $(q/p_0)^v=(p_1/p_0)^u$,
+so $q^v p_0^u=p_1^u p_0^v$. Pick any prime $r\mid q$; since $\gcd(p_0 p_1,q)=1$,
+the $r$-adic valuation of the left-hand side is $v v_r(q)>0$ while that of the
+right-hand side is $0$, a contradiction. Thus $\theta\notin\Q$.
+
+On a cycle of period $t\ge 2$, if $s=t$ then $x_{i+1}=(p_1 x_i+c_1)/q>x_i$ at
+every step; if $s=0$ then $x_{i+1}-x_i=((p_0-q)x_i+c_0)/q$ is strictly
+decreasing in~$x_i$ since $p_0<q$, so a periodic orbit cannot visit two distinct
+values (at most a fixed point $t=1$ is possible). Hence $1\le s\le t-1$. Now
+\[
+ \Lambda = t\ln q - (t-s)\ln p_0 - s\ln p_1 > 0
+\]
+is a nonzero linear form in the logarithms of positive integers $p_0,q,p_1$
+(or $q,p_1$ when $p_0=1$) with integer coefficients of maximum absolute value
+at most~$t$. Applying the explicit linear-forms bound of Baker--W\"ustholz~\cite{BakerWustholz1993}
+or Matveev~\cite[Corollary~2.3]{Matveev2000} gives $\Lambda\ge c_{\mathrm{BW}}t^{-\mu}$
+for explicit constants $c_{\mathrm{BW}},\mu>0$ depending only on $(p_0,q,p_1)$.
+Combining this with $\Lambda\le c_* t/(p_0 m)$ from~\eqref{eq:cycle-product}
+gives~\eqref{eq:cycle-floor}.
+\end{proof}
+
+\begin{remark}
+In general, the Matveev exponent $\mu(p_0,q,p_1)$ can be very large compared
+with specialized Pad\'e-type bounds available for small parameters such as
+$(p_0,q,p_1)=(1,2,3)$. The uncertainty bound~\eqref{eq:uncertainty-exact} holds
+independently of~$\mu$, while $\mu$ enters only when converting $m$ into a
+function of~$t$ in~\eqref{eq:uncertainty-log}.
+\end{remark}
+
+\section{Range--Complexity Uncertainty via String Attractors}\label{sec:attractor}
+
+We recall the string-attractor framework of Kempa and Prezza~\cite{KempaPrezza2018}
+(see also~\cite{KociumakaNavarroPrezza2021}). Let $w=w_0 w_1\cdots w_{t-1}\in\{0,1\}^t$.
+
+\begin{definition}[String attractor, LZ77, and SLP]\label{def:attractor}
+A subset $\Gamma\subseteq\{0,1,\ldots,t-1\}$ is a \emph{string attractor} of
+$w$ if every nonempty contiguous factor $u$ of $w$ has at least one occurrence
+$w[a\dots b]=u$ such that $[a,b]\cap\Gamma\ne\emptyset$. The minimum
+cardinality of a string attractor of $w$ is denoted $\gamma(w)$.
+We denote by $z(w)$ the number of phrases in the greedy self-overlapping
+Lempel--Ziv (LZ77) factorization of $w$, and by $g(w)=\sum_{A\to\alpha}|\alpha|$
+the size of a smallest straight-line program (context-free grammar generating
+only $w$).
+\end{definition}
+
+\begin{lemma}[Seam-pinning lemma]\label{lem:seam-pin}
+For every nonempty word $w\in\{0,1\}^t$ and every integer $L\ge 1$, the number of
+distinct cyclic factors of length $L$ in $w$ satisfies
+\begin{equation}\label{eq:seam-pin}
+ p_w^{\mathrm{cyc}}(L)\;\le\;\bigl(\gamma(w)+1\bigr)L.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $L>t$, then any word of length $t$ has at most $t$ distinct cyclic shifts of
+length~$L$, while every nonempty word has $\gamma(w)\ge 1$ (since at least one
+index is needed to cover length-$1$ factors); hence
+$p_w^{\mathrm{cyc}}(L)\le t < L < 2L\le (\gamma(w)+1)L$.
+
+Assume now $1\le L\le t$. Let $\Gamma\subseteq\{0,\ldots,t-1\}$ be a string
+attractor of $w$ of size $|\Gamma|=\gamma(w)$. Form the linear extension
+$\widetilde{w}=w\cdot w[0\dots L-2]$ of length $t+L-1$, and put
+$\widetilde{\Gamma}=\Gamma\cup\{t-1\}$. Notice that $|\widetilde{\Gamma}|\le \gamma(w)+1$.
+Every cyclic length-$L$ factor $u$ of $w$ occurs in $\widetilde{w}$ at some
+starting index $i\in\{0,\ldots,t-1\}$ covering positions $[i,i+L-1]$.
+If $i\le t-L$, then $u$ is a linear factor of $w$ itself; by the attractor
+property, $u$ has an occurrence $[a,a+L-1]\subseteq\{0,\ldots,t-1\}$ in $w$
+that intersects some $p\in\Gamma$.
+If $t-L+1\le i\le t-1$, then the interval $[i,i+L-1]$ contains $t-1\in\widetilde{\Gamma}$.
+Thus every distinct cyclic length-$L$ factor $u$ of $w$ has at least one
+occurrence $\widetilde{w}[a\dots a+L-1]=u$ covering at least one position
+$p\in\widetilde{\Gamma}$. Each fixed $p\in\widetilde{\Gamma}$ can lie in at most
+$L$ intervals of length $L$ inside $\widetilde{w}$ (namely $[p-L+1+r,p+r]$ for
+$0\le r<L$), so there are at most $|\widetilde{\Gamma}|L\le(\gamma(w)+1)L$
+distinct cyclic factors of length~$L$.
+\end{proof}
+
+\begin{lemma}[Compression hierarchy]\label{lem:hierarchy}
+For every nonempty word $w\in\{0,1\}^t$, $\gamma(w)\le z(w)\le g(w)$.
+\end{lemma}
+
+\begin{proof}
+Write the greedy self-overlapping LZ77 factorization as
+$w=f_1 f_2\cdots f_z$ with phrase right endpoints $e_k=\sum_{r=1}^k|f_r|-1$
+(and $e_0:=-1$), and set $\Gamma_{\mathrm{LZ}}=\{e_1,\ldots,e_z\}$. Let $u$ be
+any nonempty factor of $w$, and choose its \emph{leftmost} occurrence
+$w[a\dots b]=u$ in $w$. Let $k\ge 1$ be minimal such that $e_k\ge a$ (so
+$e_{k-1}<a\le e_k$). If $e_k\le b$, then $a\le e_k\le b$ and $[a,b]$ intersects
+$\Gamma_{\mathrm{LZ}}$ at $e_k$. Otherwise $e_{k-1}<a\le b<e_k$, meaning $u$
+lies inside phrase $f_k$ without reaching its right endpoint (in particular
+$|f_k|=e_k-e_{k-1}\ge 2$). By definition of greedy LZ77 with self-overlap, any
+phrase $f_k$ of length $|f_k|\ge 2$ is a copy of an earlier factor starting at
+some index $j<e_{k-1}+1$; shifting $[a,b]$ by $j-(e_{k-1}+1)<0$ yields an
+occurrence of $u$ starting strictly to the left of $a$, contradicting the choice
+of $[a,b]$ as leftmost. Thus $\Gamma_{\mathrm{LZ}}$ is a string attractor and
+$\gamma(w)\le z(w)$.
+The inequality $z(w)\le g(w)$ is classical (Rytter~\cite[Theorem~1]{Rytter2003};
+see also Kempa--Prezza~\cite[Theorem~3.5]{KempaPrezza2018} for relations to SLP
+and BWT run counts).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uncertainty}]
+Take $L=1+\lfloor\log_q(M-m)\rfloor\ge 1$. By Lemma~\ref{lem:injectivity},
+$p_w^{\mathrm{cyc}}(L)=t$. Substituting this into Lemma~\ref{lem:seam-pin}
+(which applies both when $1\le L\le t$ via seam-pinning and directly when $L>t$
+since $(\gamma(w)+1)L\ge 2L>t$) gives
+$(\gamma(w)+1)(1+\lfloor\log_q(M-m)\rfloor)\ge t$, which is~\eqref{eq:uncertainty-exact}.
+Since $M-m<M=m(M/m)$ and Lemma~\ref{lem:matveev} gives
+$\log_q m\le(\mu+1)\log_q t+O(1)$, we have
+\[
+ 1+\lfloor\log_q(M-m)\rfloor
+ \le \log_q(M/m)+\log_q m+1
+ \le \log_q(M/m)+(\mu+1)\log_q t+O(1),
+\]
+proving~\eqref{eq:uncertainty-log}. If $M/m\le t^C$, then
+$1+\lfloor\log_q(M-m)\rfloor\le (C+\mu+1)\log_q t+O(1)$, and Lemma~\ref{lem:hierarchy}
+yields $g(w)\ge z(w)\ge\gamma(w)\gg t/\log t$.
+\end{proof}
+
+We also record a direct refinement linking cyclic window complexity and
+$\gamma(w)$ to the number of ascending runs (which equals the local-minima count
+studied in~\cite{Steiner1978,SimonsDeWeger2005,Hercher2023}).
+
+\begin{proposition}[Ascending-run and local-minima uncertainty]\label{prop:local-minima}
+For any minimal cycle of period $t\ge 2$ of~\eqref{eq:system-map} with itinerary
+$w\in\{0,1\}^t$, minimum $m$, and maximum $M$, let
+$K_{01}(w):=\#\{0\le i<t:(w_i,w_{i+1\bmod t})=(0,1)\}\ge 1$ be the number of
+cyclic $0\to 1$ transitions. Then:
+\begin{enumerate}
+\item For every integer $L\ge 1$, $p_w^{\mathrm{cyc}}(L)\le 2K_{01}(w)(L-1)+2$,
+and consequently
+\begin{equation}\label{eq:local-minima-exact}
+ 2K_{01}(w)\,\lfloor\log_q(M-m)\rfloor \;\ge\; t-2,
+\end{equation}
+with equality on the standard Collatz cycle $\{1,2\}$ ($t=2,K_{01}=1,m=1,M=2$).
+\item Some cyclic shift $\widetilde{w}$ of $w$ satisfies
+$\gamma(\widetilde{w})\le 2K_{01}(w)$, and every cyclic shift satisfies
+$\gamma(w)\le 2K_{01}(w)+1$.
+\item Whenever $m>c_0/(q-p_0)$ (in particular whenever $c_0=0$, as in $3x+1$ and
+$5x+1$), $K_{01}(w)$ equals the exact number $K_{\min}$ of local minima
+$\#\{0\le i<t: x_{i-1\bmod t}>x_i<x_{i+1\bmod t}\}$ along the cycle.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:matveev}(2), $1\le s\le t-1$, so $w$ is nonconstant and has
+equal numbers $K_{01}(w)\ge 1$ of cyclic transitions $0\to 1$ and $1\to 0$,
+giving $2K_{01}(w)$ cyclic transitions in total.
+(1)~Every cyclic factor of length $L\ge 1$ is either monochromatic ($0^L$ or
+$1^L$, at most $2$ factors) or contains at least one cyclic transition
+$w_p\ne w_{p+1\bmod t}$. Each of the $2K_{01}(w)$ transition positions~$p$ lies
+in at most $L-1$ cyclic windows $[p-r,\,p-r+L-1]\bmod t$ ($0\le r\le L-2$), so
+$p_w^{\mathrm{cyc}}(L)\le 2K_{01}(w)(L-1)+2$. Setting
+$L=1+\lfloor\log_q(M-m)\rfloor$ and applying $p_w^{\mathrm{cyc}}(L)=t$ from
+Lemma~\ref{lem:injectivity}(2) yields~\eqref{eq:local-minima-exact}.
+
+(2)~Rotating $w$ to start immediately after a $0\to 1$ transition decomposes
+$\widetilde{w}=1^{a_1}0^{b_1}\cdots 1^{a_K}0^{b_K}$ ($K=K_{01}(w)$) into
+exactly $2K$ maximal monochromatic runs; for an arbitrary shift~$w$, the number
+of linear runs is at most $2K+1$. Let $\Gamma_{\mathrm{run}}$ be the set of
+right endpoints of all maximal linear runs. Every monochromatic factor $1^\ell$
+(or $0^\ell$) occurs as a suffix of a longest $1$-run (or $0$-run), hitting
+its right endpoint in $\Gamma_{\mathrm{run}}$, while any factor containing both
+$0$ and $1$ crosses a run boundary in every occurrence and thus hits the right
+endpoint of the preceding run. Thus $\Gamma_{\mathrm{run}}$ is a string
+attractor, giving $\gamma(\widetilde{w})\le 2K$ and $\gamma(w)\le 2K+1$.
+
+(3)~For every $x\in D$ with $x>c_0/(q-p_0)$, branch~$0$ strictly decreases~$x$
+($(p_0 x+c_0)/q<x$) whereas branch~$1$ strictly increases~$x$
+($(p_1 x+c_1)/q>x$ since $p_1>q$ and $c_1\ge 1$). Thus $x_{i-1\bmod t}>x_i<x_{i+1\bmod t}$
+holds if and only if $(w_{i-1\bmod t},w_i)=(0,1)$.
+\end{proof}
+
+\section{Wagner--Fischer Trace Discrepancy and Levenshtein Rigidity}\label{sec:edit}
+
+We recall the canonical trace formulation of the Levenshtein edit distance
+between two binary words $v=v_0\cdots v_{n-1}\in\{0,1\}^n$ and
+$w=w_0\cdots w_{t-1}\in\{0,1\}^t$ of possibly unequal lengths~\cite{WagnerFischer1974}.
+
+\begin{definition}[Monotone trace]\label{def:trace}
+An edit script of minimum cost $e=d_{\mathrm{edit}}(w,v)$ induces a strictly
+increasing bijection (a \emph{matched pair set})
+$M=\{(i_1,j_1),\ldots,(i_r,j_r)\}\subseteq\{0,\ldots,n-1\}\times\{0,\ldots,t-1\}$
+with $0\le i_1<\cdots<i_r<n$ and $0\le j_1<\cdots<j_r<t$, decomposing positions into:
+\begin{itemize}
+\item deletions in $v$: $D_v=\{0,\ldots,n-1\}\setminus\pi_1(M)$;
+\item insertions in $w$: $I_w=\{0,\ldots,t-1\}\setminus\pi_2(M)$;
+\item substitutions on matched pairs: $S_M=\{(i,j)\in M: v_i\ne w_j\}$,
+\end{itemize}
+such that $e=|D_v|+|I_w|+|S_M|$. For any contiguous linear interval
+$B\subseteq\{0,\ldots,t-1\}$, write $M_B=\{(i,j)\in M: j\in B\}$. When
+$M_B\ne\emptyset$, let $\widehat{B}:=[\min\pi_1(M_B),\,\max\pi_1(M_B)]\subseteq\{0,\ldots,n-1\}$
+and define the local trace cost
+\[
+ e(B):=
+ \begin{cases}
+  |\widehat{B}\cap D_v|+|B\cap I_w|+|S_M\cap M_B|, & M_B\ne\emptyset,\\
+  |B\cap I_w|=|B|, & M_B=\emptyset.
+ \end{cases}
+\]
+\end{definition}
+
+\begin{lemma}[Trace subword and complementary cyclic-arc discrepancy]\label{lem:trace-disc}
+Suppose there exist $\alpha\in[0,1]$ and $\delta_0\ge 0$ such that every
+contiguous linear subword $J\subseteq\{0,\ldots,n-1\}$ of $v$ satisfies the
+two-sided discrepancy bound
+\[
+ -\delta_0 \;\le\; \sum_{i\in J}(v_i-\alpha) \;\le\; \delta_0
+ \qquad\bigl(\text{equivalently, }\lvert\textstyle\sum_{i\in J}(v_i-\alpha)\rvert\le\delta_0\bigr).
+\]
+Then:
+\begin{enumerate}
+\item For every linear interval $B\subseteq\{0,\ldots,t-1\}$ of $w$,
+\begin{equation}\label{eq:trace-linear}
+ \lvert\textstyle\sum_{j\in B}(w_j-\alpha)\rvert \;\le\; \delta_0 + e(B).
+\end{equation}
+\item For every partition of $\{0,\ldots,t-1\}$ into at most three ordered linear
+intervals $I_1<I_2<I_3$, the spanned intervals $\widehat{I_k}$ (for those $k$ with
+$M_{I_k}\ne\emptyset$) are pairwise disjoint, and therefore $e(I_1)+e(I_2)+e(I_3)\le e$.
+\item Consequently, for every cyclic arc $A$ of $w$:
+\begin{align}
+ \lvert |A|_1 - \tfrac{|A|}{t}s \rvert &\le \frac{e}{2}+\frac{3}{2}\delta_0
+ \qquad\text{whenever } \alpha = s/t = |w|_1/t, \label{eq:arc-equal}\\
+ \lvert |A|_1 - \tfrac{|A|}{t}s \rvert &\le e + 2\delta_0
+ \qquad\text{for arbitrary } \alpha\in[0,1]. \label{eq:arc-arb}
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $M_B=\emptyset$, then $B\subseteq I_w$, so $|w_j-\alpha|\le 1$ gives
+$|\sum_{j\in B}(w_j-\alpha)|\le |B|=e(B)\le\delta_0+e(B)$. Otherwise $M_B\ne\emptyset$;
+every $j\in B$ lies either in $\pi_2(M_B)$ or in $B\cap I_w$, and by monotonicity
+of~$M$ and convexity of the linear interval~$B$, every $i\in\widehat{B}$ lies
+either in $\pi_1(M_B)$ or in $\widehat{B}\cap D_v$. Taking the difference and
+canceling the identical $-\alpha$ terms over the bijection $M_B$ between
+$\pi_1(M_B)$ and $\pi_2(M_B)$ yields the exact identity
+\[
+ \sum_{j\in B}(w_j-\alpha)-\sum_{i\in\widehat{B}}(v_i-\alpha)
+ =\sum_{j\in B\cap I_w}(w_j-\alpha)
+  -\sum_{i\in\widehat{B}\cap D_v}(v_i-\alpha)
+  +\sum_{(i,j)\in S_M\cap M_B}(w_j-v_i).
+\]
+Since $|w_j-\alpha|\le 1$, $|v_i-\alpha|\le 1$, and $|w_j-v_i|=1$ on $S_M$,
+the triangle inequality and the two-sided hypothesis
+$|\sum_{i\in\widehat{B}}(v_i-\alpha)|\le\delta_0$ on $J=\widehat{B}$
+give~\eqref{eq:trace-linear}.
+
+(2) Let $I_1<I_2<I_3$ be consecutive disjoint linear intervals covering
+$\{0,\ldots,t-1\}$. Because $M$ is strictly increasing in both coordinates,
+whenever $k<k'$ and both $M_{I_k}$ and $M_{I_{k'}}$ are nonempty,
+$\max\pi_1(M_{I_k})<\min\pi_1(M_{I_{k'}})$. Thus $\widehat{I_1},\widehat{I_2},\widehat{I_3}$
+are pairwise disjoint subsets of $\{0,\ldots,n-1\}$, as are the sets $I_k\cap I_w$
+and $M_{I_k}$. Summing over $k\in\{1,2,3\}$ immediately yields
+$\sum_{k=1}^3 e(I_k)\le |D_v|+|I_w|+|S_M|=e$.
+
+(3) If $A=\emptyset$ or $A=\{0,\ldots,t-1\}$, then $|A|_1-(|A|/t)s=0$ and both
+\eqref{eq:arc-equal}--\eqref{eq:arc-arb} hold trivially. For $1\le |A|\le t-1$,
+$A$ and its complement $A^c$ cut $\{0,\ldots,t-1\}$ into two or three ordered
+linear intervals $I_1<I_2<I_3$ such that one of $A,A^c$ is a single linear
+interval (say $I_2$, or $I_1$ when there are two) and the other is the disjoint
+union of the remaining at most two linear intervals (say $I_1\sqcup I_3$, taking
+$I_3=\emptyset$ when there are two). Set $D(X)=\sum_{j\in X}(w_j-\alpha)$, and
+write $e_{\mathrm{lin}}(A):=e(I_1)+e(I_3)$ and $e_{\mathrm{lin}}(A^c):=e(I_2)$
+(reversing the labels if $A$ is the single linear interval). By part~(1),
+$|D(A)|\le 2\delta_0+e_{\mathrm{lin}}(A)$ and
+$|D(A^c)|\le \delta_0+e_{\mathrm{lin}}(A^c)$ (with the opposite $\delta_0,2\delta_0$
+assignment if $A$ is single), so in either case $|D(A)|+|D(A^c)|\le 3\delta_0+e$
+by part~(2). When $\alpha=s/t=|w|_1/t$, global weight conservation
+$D(A)+D(A^c)=0$ implies $|D(A)|=|D(A^c)|$, whence
+\[
+ |D(A)| = \frac{|D(A)|+|D(A^c)|}{2}
+ \le \frac{3\delta_0 + e_{\mathrm{lin}}(A)+e_{\mathrm{lin}}(A^c)}{2}
+ \le \frac{e}{2}+\frac{3}{2}\delta_0,
+\]
+proving~\eqref{eq:arc-equal}. For arbitrary $\alpha\in[0,1]$, comparing $A$
+with the global average expresses $|A|_1-(|A|/t)s$ as
+\[
+ |A|_1-\frac{|A|}{t}s
+ =\Bigl(1-\frac{|A|}{t}\Bigr)D(A)-\frac{|A|}{t}D(A^c).
+\]
+Since $0\le |A|/t\le 1$, $|D(A)|\le 2\delta_0+e_{\mathrm{lin}}(A)$, and
+$|D(A^c)|\le 2\delta_0+e_{\mathrm{lin}}(A^c)$, we obtain
+\[
+ \lvert |A|_1-\tfrac{|A|}{t}s \rvert
+ \le \Bigl(1-\frac{|A|}{t}\Bigr)\bigl(2\delta_0+e_{\mathrm{lin}}(A)\bigr)
+    +\frac{|A|}{t}\bigl(2\delta_0+e_{\mathrm{lin}}(A^c)\bigr)
+ \le 2\delta_0 + e_{\mathrm{lin}}(A)+e_{\mathrm{lin}}(A^c)
+ \le 2\delta_0 + e,
+\]
+proving~\eqref{eq:arc-arb}.
+\end{proof}
+
+\begin{remark}[Necessity of two-sided discrepancy]\label{rem:two-sided}
+The two-sided hypothesis $-\delta_0\le\sum_{i\in J}(v_i-\alpha)\le\delta_0$ is
+essential in~\eqref{eq:arc-arb} and Theorem~\ref{thm:edit}(2)--(3): a one-sided
+upper bound $\sum_{i\in J}(v_i-\alpha)\le\delta_0$ does not control global or
+complementary deficits. For instance, $v=w=1^N 0^N$ ($t=2N$, $s=N$, $e=0$) with
+$\alpha=1$ satisfies $\sum_{i\in J}(v_i-1)\le 0$ for every subword~$J$ and
+$p_v(L)\le L+1$, yet $A=\{0,\ldots,N-1\}$ has $||A|_1-(|A|/t)s|=N/2$; under the
+two-sided condition, every $\alpha\in[0,1]$ forces
+$\delta_0\ge\max\bigl((1-\alpha)N,\alpha N\bigr)\ge N/2$, so~\eqref{eq:arc-arb}
+holds with $N/2\le 2\delta_0$.
+\end{remark}
+
+\begin{lemma}[Trace window-seam bound]\label{lem:trace-windows}
+Let $v\in\{0,1\}^n$ and $w\in\{0,1\}^t$ have edit distance $e=d_{\mathrm{edit}}(w,v)$,
+and let $1\le L\le \min(n,t)$. Then the number of distinct cyclic factors of length
+$L$ in $w$ satisfies
+\begin{equation}\label{eq:trace-windows}
+ p_w^{\mathrm{cyc}}(L)\;\le\;(e+1)L-1+p_v(L).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Among the $t$ cyclic windows $[j,j+L-1]\bmod t$ of $w$, at most $L-1$ wrap
+around the seam $t-1\to 0$. All remaining windows are contiguous linear intervals
+$B=[j,j+L-1]\subseteq\{0,\ldots,t-1\}$. Partition these linear windows as follows:
+\begin{itemize}
+\item Call $B$ \emph{insertion/substitution-dirty} if $B$ contains at least one
+position in $I_w$ or $\pi_2(S_M)$. Each element of $I_w\cup\pi_2(S_M)$ lies in at
+most $L$ intervals of length $L$, accounting for at most $(|I_w|+|S_M|)L$ windows.
+\item Every remaining linear window $B$ consists solely of \emph{exactly matched}
+positions: $B\subseteq\pi_2(M\setminus S_M)$. Suppose $M_B=\{(i_0,j),\ldots,(i_{L-1},j+L-1)\}$.
+If $i_{r+1}-i_r=1$ for all $0\le r\le L-2$, then $w[j\dots j+L-1]=v[i_0\dots i_0+L-1]$
+is a contiguous factor of $v$ of length~$L$, so all such windows together produce
+at most $p_v(L)$ distinct factors.
+\item Otherwise, $i_{r+1}-i_r\ge 2$ for at least one $r\in\{0,\ldots,L-2\}$, meaning
+there exists at least one deletion $d\in D_v$ strictly between $i_0$ and $i_{L-1}$.
+Let $j_-(d)<j_+(d)$ be the $w$-coordinates of the matched pairs immediately
+preceding and following $d$ in~$M$ (if all matched pairs precede $d$, or follow $d$,
+no linear window can straddle $d$). Any window $B=[j,j+L-1]$ straddling $d$ must
+contain both $j_-(d)$ and $j_+(d)$; since $j_+(d)-j_-(d)\ge 1$, there are at most
+$L-1$ such windows per deletion $d\in D_v$, hence at most $|D_v|(L-1)$ in total.
+\end{itemize}
+Summing the wrap-around, dirty, deletion-straddling, and clean factor counts gives
+\[
+ p_w^{\mathrm{cyc}}(L)\le (L-1)+(|I_w|+|S_M|)L+|D_v|(L-1)+p_v(L)\le (e+1)L-1+p_v(L).\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:edit}]
+For parts~(1) and~(2), let $v\in\{0,1\}^n$ ($n\ge 1$) be $(\delta_0,K_0,K_1)$-tame
+with edit distance $e=d_{\mathrm{edit}}(w,v)$. Pick a cyclic arc $A$ of $w$
+running from a minimum $m$ to a maximum $M$ (of length $h=|A|$). Applying
+$q^h x_{\max} = p_0^{h-|A|_1}p_1^{|A|_1}x_{\min} + \text{positive error}$ via the
+same logarithmic product as in~\eqref{eq:cycle-product} yields
+\[
+ \log_q\frac{M}{m}
+ \le \kappa\bigl(|A|_1-\theta h\bigr)+\frac{\Lambda}{\ln q}
+ \le \kappa\bigl(|A|_1-\tfrac{h}{t}s\bigr)+\frac{\Lambda}{\ln q},
+\]
+since $s/t<\theta$. Choose $L=1+\lfloor\log_q(M-m)\rfloor$. By Lemma~\ref{lem:matveev},
+$\log_q m\le (\mu+1)\log_q t+O(1)$, and by Lemma~\ref{lem:injectivity},
+$p_w^{\mathrm{cyc}}(L)=t$. Writing $\eta_1:=\Lambda/\ln q + (\mu+1)\log_q t + O(1) = O(1+\log t)$,
+we have $L \le 1+\log_q M \le \kappa(|A|_1-(h/t)s)+\eta_1$.
+
+In case~(1), $v_i=\lfloor(i+1)\alpha+\phi\rfloor-\lfloor i\alpha+\phi\rfloor$
+is a mechanical word of slope $\alpha=s/t$, so every subword $J=[a,b]$ satisfies
+$\sum_{i=a}^b(v_i-\alpha)=\{a\alpha+\phi\}-\{(b+1)\alpha+\phi\}\in(-1,1)$
+(giving two-sided balance $\delta_0=1$) and $p_v(L)\le L+1$~\cite[Chapter~2]{Lothaire2002}.
+By~\eqref{eq:arc-equal}, $|A|_1-(h/t)s\le e/2+3/2$, hence
+\[
+ L \le \frac{\kappa}{2}e + C_1\bigl(1+\log t\bigr)
+\]
+for an explicit constant $C_1>0$ depending only on $(p_0,q,p_1,c_0,c_1)$.
+We split into three exhaustive subcases:
+\begin{itemize}
+\item[(i)] \emph{$L > t/2$ (including $L>t$):} then
+$(\kappa/2)e \ge L - C_1(1+\log t) > t/2 - C_1(1+\log t)$, so
+$e > t/\kappa - O(1+\log t)$, which exceeds $\sqrt{2t/\kappa}-O(1+\log t)$
+for all sufficiently large~$t$ (and any $O(1+\log t)$ constant absorbs bounded~$t$).
+\item[(ii)] \emph{$L \le t/2$ and $n < L$:} since each insertion or deletion
+changes word length by at most~$1$, we have $e \ge |t-n| = t-n > t-L \ge t/2$,
+which likewise exceeds $\sqrt{2t/\kappa}-O(1+\log t)$.
+\item[(iii)] \emph{$L \le t/2$ and $n \ge L$:} here $1 \le L \le \min(n,t)$, so
+Lemma~\ref{lem:trace-windows} gives $t=p_w^{\mathrm{cyc}}(L)\le (e+1)L-1+L+1=(e+2)L$.
+Substituting $L\le (\kappa/2)e + C_1(1+\log t)$ gives
+$t\le (\kappa/2)\bigl(e+C_2(1+\log t)\bigr)^2$, whence
+$e\ge\sqrt{2t/\kappa}-C_2(1+\log t)$.
+\end{itemize}
+
+In case~(2), \eqref{eq:arc-arb} yields
+$L\le \kappa e + C'_1(1+\log t)$ with $C'_1$ depending only on
+$(\delta_0,p_0,q,p_1,c_0,c_1)$. The exact same three exhaustive subcases apply:
+if $L>t/2$, then $\kappa e > t/2 - O_{\delta_0}(1+\log t)$; if $L\le t/2$ and
+$n<L$, then $e \ge t-n > t/2$; and if $L\le t/2$ and $n\ge L$, then
+$1\le L\le \min(n,t)$, so Lemma~\ref{lem:trace-windows} with
+$p_v(L)\le K_0 L+K_1$ yields
+$t\le (e+K_0+1)L+K_1-1 \le \kappa\bigl(e+C'_2(1+\log t)\bigr)^2$,
+giving $e\ge\sqrt{t/\kappa}-O_{\delta_0,K_0,K_1,p_0,q,p_1,c_0,c_1}(1+\log t)$.
+Typical $(\delta_0,K_0,K_1)$-tame families include Sturmian words
+($\delta_0=1,p_v(L)=L+1$), episturmian/Arnoux--Rauzy words of bounded two-sided
+balance, and $1$-dimensional interval-exchange codings.
+
+In case~(3), suppose $v\in\{0,1\}^t$ is $(\delta_0,K_0,K_1)$-tame with
+$|v|_1=s$. Define one block cut-and-paste move on a string of length~$t$ as
+excising a nonempty contiguous block~$u$ and reinserting $u$ at another position
+without duplication; clearly each move preserves total length~$t$ and weight~$s$.
+Notice that a single move increases the number of contiguous linear factors of~$v$
+making up the string by at most~$3$: deleting~$u$ cuts at most~$2$ boundary seams
+(and creates at most~$1$ new seam where its left and right neighbors meet), and
+reinserting~$u$ splits at most~$1$ existing factor into two pieces (adding at most
+$2$ seams). By induction, if $k=d_{\mathrm{cp}}(w,v)$, then $w$ is a circular
+concatenation of $r\le 3k+1$ contiguous factors of~$v$. Cutting at the two
+endpoints of any cyclic arc~$A$ of~$w$ subdivides at most~$2$ of those factors
+into sub-factors, decomposing $A\sqcup A^c$ into $r_1+r_2\le 3k+3$ contiguous
+factors of~$v$. Writing $D(X)=\sum_{j\in X}(w_j-\alpha)$, the two-sided
+$\delta_0$-balance of~$v$ gives $|D(A)|+|D(A^c)|\le (3k+3)\delta_0$. Moreover,
+since $v\in\{0,1\}^t$ is itself a single contiguous factor of~$v$ of weight
+$|v|_1=s$, two-sided balance on $J=\{0,\ldots,t-1\}$ gives
+$|s-t\alpha|=|\sum_{i=0}^{t-1}(v_i-\alpha)|\le \delta_0$.
+Because $D(A)+D(A^c)=s-t\alpha$, the identity
+\[
+ |A|_1-\frac{|A|}{t}s
+ =\Bigl(1-\frac{|A|}{t}\Bigr)D(A)-\frac{|A|}{t}D(A^c)
+\]
+combines with $|D(A)|+|D(A^c)|\le (3k+3)\delta_0$ and
+$2||A|_1-(|A|/t)s|\le |D(A)|+|D(A^c)|+|s-t\alpha|\le (3k+4)\delta_0$
+to give $||A|_1-(|A|/t)s|\le (\tfrac{3}{2}k+2)\delta_0$ for every cyclic arc~$A$.
+Hence $L=1+\lfloor\log_q(M-m)\rfloor\le \kappa(\tfrac{3}{2}k+2)\delta_0+O(1+\log t)$.
+If $L>t$, then $k\gg t/(\kappa\delta_0)$ exceeds $\sqrt{t/\kappa}$. If $1\le L\le t$,
+then among the $t$ cyclic $L$-windows of~$w$, only windows straddling one of the
+$r\le 3k+1$ cyclic factor seams can fail to be contiguous factors of~$v$, and each
+seam is straddled by at most $L-1$ windows of length~$L$; thus
+$t=p_w^{\mathrm{cyc}}(L)\le (3k+1)(L-1)+p_v(L)\le (3k+K_0+1)L+K_1$, which yields
+$k\gg_{\delta_0,K_0}\sqrt{t/\kappa}-O_{\delta_0,K_0,K_1,p_0,q,p_1,c_0,c_1}(1+\log t)$.
+\end{proof}
+
+\begin{remark}[Binary projections of higher-dimensional billiard words]\label{rem:billiard}
+For a generic billiard trajectory in the $d$-dimensional hypercube ($d\ge 3$)
+with direction $(u_1,\ldots,u_d)\in\mathbb{R}_{>0}^d$ ($\sum_{r=1}^d u_r=1$),
+the natural face-collision coding is a $d$-letter word
+$\tilde{v}\in\{1,\ldots,d\}^n$ satisfying
+$p_{\tilde{v}}(L)=\Theta(L^{d-1})$~\cite{Baryshnikov1995,Bedaride2003}.
+Let $\pi:\{1,\ldots,d\}\to\{0,1\}$ be any letter-to-letter binary projection
+and set $v=\pi(\tilde{v})\in\{0,1\}^n$, $I_1=\pi^{-1}(1)$, and
+$\alpha=\sum_{r\in I_1}u_r\in[0,1]$. Because a letter-to-letter map cannot
+increase factor complexity, $p_v(L)\le p_{\tilde{v}}(L)=O_d(L^{d-1})$.
+Moreover, along any time interval $(t_0,t_1)$ of length $T=t_1-t_0$ capturing
+the collisions of a contiguous subword $J$ of $v$, the number $N_r$ of
+collisions with the $r$-th pair of opposite faces satisfies
+$|N_r-T u_r|\le 1$ for each $1\le r\le d$. Since $|J|=\sum_{r=1}^d N_r$ and
+$\sum_{i\in J}v_i=\sum_{r\in I_1}N_r$, we obtain
+\[
+ \lvert\textstyle\sum_{i\in J}(v_i-\alpha)\rvert
+ =\lvert(1-\alpha)\textstyle\sum_{r\in I_1}(N_r-T u_r)
+        -\alpha\textstyle\sum_{r\notin I_1}(N_r-T u_r)\rvert
+ \le (1-\alpha)|I_1|+\alpha(d-|I_1|)\le d,
+\]
+so $v$ has bounded two-sided discrepancy $\delta_0\le d$. Using the same three
+subcases for $L=1+\lfloor\log_q(M-m)\rfloor$ (which only require the upper bound
+$p_v(L)\le K_0 L^{d-1}$): when $L>t/2$ or $n<L$ we again have $e\gg t/\kappa$;
+when $1\le L\le\min(n,t)$, inserting $p_v(L)\le K_0 L^{d-1}$ into
+Lemmas~\ref{lem:trace-disc} and~\ref{lem:trace-windows} gives
+$t\le (e+1)L+K_0 L^{d-1}$ with $L\le\kappa e+O_d(1+\log t)$, yielding the
+dimension-dependent edit lower bound
+$d_{\mathrm{edit}}(w,v)\ge\Omega_d\bigl(t^{\min(1/2,\,1/(d-1))}\bigr)-O_d(1+\log t)$.
+\end{remark}
+
+\section{General Skew-Affine Narrow Bands and Bounded Drawdown}\label{sec:narrow}
+
+In $\log_{p_1/p_0}$ coordinates, define the ideal narrow-strip language $\Sigma_b(L)$
+for $b\ge 0$ to consist of all $w\in\{0,1\}^L$ admitting some $u_0$ such that
+\[
+ u_j := u_0 + \sum_{i=0}^{j-1} w_i - j\theta \in [0, 1+b] \qquad (0\le j\le L),
+\]
+and set $N_b(n):=\sup_{\phi\in[0,1)}\#\{0\le j<n:\{\phi-j\theta\}\in[0,b]\}$.
+
+\begin{lemma}[Ostrowski continued-fraction discrepancy bound]\label{lem:ostrowski}
+Let $p_i/q_i$ ($i\ge 0$) be the regular continued-fraction convergents of
+$\theta\notin\Q$.
+\begin{enumerate}
+\item For every $i\ge 0$ and every $b\in[0,1)$,
+\[
+ N_b(q_i)\;\le\; b q_i + 3,
+ \qquad\text{and}\qquad
+ N_{2/q_i}(m)\;\le\; 4\quad\text{for all }1\le m\le q_i.
+\]
+\item Suppose $\|a\theta\|\gg a^{-\mu_*}$ for some $\mu_*>1$ and all
+integers $a\ge 1$. Then for every $b\in[0,1)$ and integer $n\ge 2$,
+\[
+ N_b(n)\;\le\; b n + O_{\theta,\mu_*}\bigl(n^{1-1/\mu_*}\bigr).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $|\theta-p_i/q_i|<1/(q_i q_{i+1})\le 1/q_i^2$, any $0\le r<m\le q_i$
+satisfies $r|\theta-p_i/q_i|<1/q_i$. Consequently, whenever
+$\{\phi-r\theta\}\in[0,b]$, the rational grid point $\psi_r:=\{\phi-r p_i/q_i\}$
+must lie in the open arc $(-1/q_i,\,b+1/q_i)\bmod 1$ of length $b+2/q_i$.
+Because $\gcd(p_i,q_i)=1$ and $0\le r<m\le q_i$, the points $\psi_r$ are
+pairwise distinct elements of the shifted lattice $\phi+\frac{1}{q_i}\Z\pmod 1$.
+Rescaling by $q_i$ maps the arc to an open real interval of length $b q_i+2$,
+which contains fewer than $b q_i+3$ points of any translate of~$\Z$; thus
+$N_b(q_i)\le b q_i+3$. When $b=2/q_i$, this open interval has length
+$(2/q_i)q_i+2=4$, and an open interval of length~$4$ contains at most $4$
+elements of any translate of~$\Z$, proving $N_{2/q_i}(m)\le 4$.
+
+(2) Write $n=\sum_{i=0}^K d_i q_i$ in the Ostrowski numeration system with digits
+$0\le d_i\le q_{i+1}/q_i$ and $d_i q_i\le n$. Subadditivity
+$N_b(n_1+n_2)\le N_b(n_1)+N_b(n_2)$ and part~(1) give
+\[
+ N_b(n)\;\le\;\sum_{i=0}^K d_i N_b(q_i)
+ \;\le\;\sum_{i=0}^K d_i(b q_i+3)
+ \;=\; bn + 3\sum_{i=0}^K d_i.
+\]
+Using $q_{i+1}^{-1}>\|q_i\theta\|\gg q_i^{-\mu_*}$, we have $q_{i+1}\ll_{\theta,\mu_*} q_i^{\mu_*}$,
+so $d_i\le q_{i+1}/q_i\ll_{\theta,\mu_*} q_i^{\mu_*-1}$. Split the sum at
+$T_0:=n^{1/\mu_*}$ and use $q_{i+2}\ge 2q_i$: for $q_i\le T_0$, since $\mu_*-1>0$,
+two geometric series give
+$\sum_{q_i\le T_0} d_i\ll_{\theta,\mu_*}\sum_{q_i\le T_0} q_i^{\mu_*-1}\ll_{\theta,\mu_*} T_0^{\mu_*-1}=n^{1-1/\mu_*}$;
+for $q_i>T_0$, $d_i\le n/q_i$ gives
+$\sum_{q_i>T_0} d_i\le \sum_{q_i>T_0}n/q_i\le 4n/T_0=4 n^{1-1/\mu_*}$. Combining
+both halves yields $N_b(n)\le b n+O_{\theta,\mu_*}(n^{1-1/\mu_*})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:narrow-general}]
+(1) Write $\phi_j=\{\phi-j\theta\}$. On $[0,1+b]$, the available values of
+$u_j\equiv\phi_j\pmod{1}$ are $\{\phi_j\}$ always and $\{\phi_j+1\}$ precisely
+when $\phi_j\in[0,b]$. When $0\le b<\min(\theta,1-\theta)$, if $\phi_j\in[0,b]$
+then $\phi_{j-1}=\{\phi_j+\theta\}=\phi_j+\theta\in[\theta,1)\subseteq(b,1)$
+and $\phi_{j+1}=\{\phi_j-\theta\}=\phi_j+1-\theta\in[1-\theta,1)\subseteq(b,1)$.
+Thus two-representative positions cannot be adjacent. Selecting all lower
+representatives produces a mechanical word of slope~$\theta$, while switching an
+interior representative from $\phi_j$ to $\phi_j+1$ swaps positions $(j-1,j)$
+from $01$ to $10$ independently across disjoint pairs. Partitioning $\phi\in[0,1)$
+at the at most $2(L+1)$ crossings $\phi_j\in\{0,b\}$ yields at most $4(L+1)$
+cells and endpoint configurations, giving $|\Sigma_b(L)|\le 4(L+1)2^{N_b(L+1)}$.
+
+To deduce the topological entropy $\lim_{L\to\infty}L^{-1}\log_2|\Sigma_b(L)|=b$
+for $b\in[0,\min(\theta,1-\theta))$, fix any convergent denominator $q_i$ of
+$\theta\notin\Q$ and write $L+1=m q_i+r$ with $m=\lfloor(L+1)/q_i\rfloor$ and
+$0\le r<q_i$. Subadditivity of $N_b$ and Lemma~\ref{lem:ostrowski}(1) give
+\[
+ N_b(L+1)\;\le\;(m+1)N_b(q_i)\;\le\;\left(\frac{L+1}{q_i}+1\right)(b q_i+3).
+\]
+Hence
+\[
+ \limsup_{L\to\infty}\frac{\log_2|\Sigma_b(L)|}{L}
+ \;\le\;\limsup_{L\to\infty}\frac{\log_2(4(L+1))+N_b(L+1)}{L}
+ \;\le\; b+\frac{3}{q_i}.
+\]
+Letting $i\to\infty$ (so $q_i\to\infty$ since $\theta\notin\Q$) yields the upper
+bound $\limsup_{L\to\infty}L^{-1}\log_2|\Sigma_b(L)|\le b$. For the lower bound,
+let $I_b(\phi,L):=\#\{1\le j\le L-1:\{\phi-j\theta\}\in[0,b]\}$ be the number of
+interior two-representative positions at phase~$\phi$. Integrating over
+$\phi\in[0,1)$ with respect to Lebesgue measure gives
+\[
+ \int_0^1 I_b(\phi,L)\,d\phi
+ \;=\;\sum_{j=1}^{L-1}\int_0^1 \mathbf{1}_{[0,b]}(\{\phi-j\theta\})\,d\phi
+ \;=\;(L-1)b,
+\]
+so there exists a phase $\phi_*\in[0,1)$ with $I_b(\phi_*,L)\ge (L-1)b$. Fixing
+the endpoints $u_0=\phi_0$ and $u_L=\phi_L$ at $\phi=\phi_*$ and independently
+choosing whether to lift $u_j$ from $\phi_j$ to $\phi_j+1$ at each of the
+$I_b(\phi_*,L)$ interior positions (whose swapped pairs $(j-1,j)$ are pairwise
+disjoint because $b<\min(\theta,1-\theta)$) produces $2^{I_b(\phi_*,L)}$ pairwise
+distinct words in $\Sigma_b(L)$. Therefore $|\Sigma_b(L)|\ge 2^{(L-1)b}$ and
+$\liminf_{L\to\infty}L^{-1}\log_2|\Sigma_b(L)|\ge b$, proving
+$\lim_{L\to\infty}L^{-1}\log_2|\Sigma_b(L)|=b$. In terms
+of the dynamic range $H=(p_1/p_0)^{1+b}$, the non-adjacency threshold
+$b<\min(\theta,1-\theta)$ is precisely
+\[
+ H < H_{\mathrm{bij}} := \frac{p_1}{p_0}\min\!\left(\frac{q}{p_0},\,\frac{p_1}{q}\right).
+\]
+For $b\in[\min(\theta,1-\theta),\,1)$ (corresponding to $H_{\mathrm{bij}}\le H<(p_1/p_0)^2$),
+every $\phi_j$ still admits at most two representatives in $[0,1+b]$, and the
+cut count $4(L+1)$ remains valid; adjacency compatibility constraints can only
+reduce the number of realizable words, so $|\Sigma_b(L)|\le 4(L+1)2^{N_b(L+1)}$
+still holds.
+
+(2) Since $x_j\to\infty$, the orbit states $(x_j)_{j\ge 0}$ are pairwise distinct
+integers (a tail repetition would create a periodic orbit). Set
+$C_0:=c_*/(p_0\ln(p_1/p_0))$. On any length-$L$ segment $(x_{j+r})_{0\le r\le L}$
+staying in $[x, H'x]$, the local $+1$ carry error satisfies
+\[
+ e_r:=\frac{1}{\ln(p_1/p_0)}\sum_{i=0}^{r-1}\ln\!\left(1+\frac{c_{w_{j+i}}}{p_{w_{j+i}}x_{j+i}}\right)
+ \le \epsilon:=\frac{C_0 L}{x},
+\]
+so $u_r=\log_{p_1/p_0}(x_{j+r}/x)+\epsilon-e_r$ takes ideal increments
+$1-\theta$ and $-\theta$ while remaining in $[0,\log_{p_1/p_0}H'+\epsilon]$;
+hence $w[j\dots j+L-1]\in\Sigma_b(L)$ whenever $\log_{p_1/p_0}H'+\epsilon\le 1+b$.
+\begin{itemize}
+\item[(a)] If $1\le H<p_1/p_0$, choose $r>1$ and $W_0<1$ with $\log_{p_1/p_0}(rH)<W_0$,
+and pick a convergent $p_i/a$ ($a=q_i$) of $\theta$ with $3/a<1-W_0$. If $g(j+a)\le r g(j)$
+at sufficiently large~$j$ (so that $\epsilon=C_0 a/g(j)\le W_0-\log_{p_1/p_0}(rH)$),
+then the error-corrected ideal path $(u_m)_{0\le m\le a}$ lies in $[0, W_0]\subset[0,1)$,
+so $\{\phi-m\theta\}\in[0,W_0]$ for all $0\le m<a$ (where $\phi=\{u_0\}$). Because
+$\gcd(p_i,a)=1$, the rational grid points $\psi_m:=\{\phi-m p_i/a\}$ ($0\le m<a$)
+form the complete shifted uniform grid $\phi+\frac{1}{a}\Z\pmod 1$ of spacing~$1/a$.
+Hence the nearest grid point $\psi_m$ to the midpoint $c=(W_0+1)/2$ of $(W_0,1)$ lies
+at circular distance at most $1/(2a)$ from~$c$. Since $|\theta-p_i/a|<1/a^2$ and
+$0\le m<a$, the rotation error satisfies $\|\{\phi-m\theta\}-\psi_m\|=
+\|m(\theta-p_i/a)\|<1/a$. By the triangle inequality, the circular distance from
+$\{\phi-m\theta\}$ to~$c$ is strictly less than $\frac{1}{2a}+\frac{1}{a}=\frac{3}{2a}
+<\frac{1-W_0}{2}$, forcing $\{\phi-m\theta\}\in(W_0,1)$, a contradiction. Hence
+$g(j+a)>r g(j)$ for all large~$j$, giving $\ln g(j)\gg_H j$.
+
+\item[(b),(c)] For $H\ge p_1/p_0$ and large $X$, put $J(X):=\{j\ge 0:g(j)\le X\}$,
+$N(X):=|J(X)|$, $L:=\lceil\log_q(2HX)\rceil\ge 2$, and $B_j:=\log_{p_1/p_0}g(j)$.
+Because $g$ is nondecreasing, $J(X)=\{0,1,\ldots,N(X)-1\}$; also
+$g(0)\ge x_0/H\ge 1/H$, so $B_0\ge -\log_{p_1/p_0}H$ and $B_{N(X)-1}\le\log_{p_1/p_0}X$.
+Set $M_X:=q_k$ in case~(b), where $q_k$ is the least convergent denominator of
+$\theta$ with $q_k\ge L+1$, and set $M_X:=L$ in case~(c). Partition
+$J(X)=J_1\sqcup J_2\sqcup J_3\sqcup J_4$ into four disjoint index sets:
+\begin{enumerate}
+\item $J_1=\{j\in J(X): j\ge N(X)-L\}$ has $|J_1|\le L$;
+\item $J_2=\{j\in J(X)\setminus J_1: g(j)<C_0 L M_X\}$ satisfies
+$1\le x_j\le H g(j)<C_0 H L M_X$ for every $j\in J_2$, so by distinctness of
+$(x_j)$, $|J_2|\le C_0 H L M_X$;
+\item $J_3=\{j\in J(X)\setminus(J_1\cup J_2): B_{j+L}-B_j>1/M_X\}$. Splitting
+the sum over the $L$ residue classes modulo~$L$, monotonicity gives
+\[
+ \sum_{j=0}^{N(X)-L-1}(B_{j+L}-B_j)
+ \le L\bigl(B_{N(X)-1}-B_0\bigr)\le L\log_{p_1/p_0}(HX),
+\]
+and since every term is nonnegative, Markov's inequality yields
+\[
+ |J_3|\;\le\; M_X L\log_{p_1/p_0}(HX);
+\]
+\item $J_4=J(X)\setminus(J_1\cup J_2\cup J_3)$. For each $j\in J_4$, we have
+$j+L<N(X)$, so $x_{j+r}\le H g(j+r)\le H g(j+L)$ and $g(j)\ge C_0 L M_X$; hence
+taking $x=g(j)$ gives $x_{j+r}\in[x,\,H'x]$ for $0\le r\le L$ with
+$\log_{p_1/p_0}H'=\log_{p_1/p_0}H+(B_{j+L}-B_j)\le \log_{p_1/p_0}H+1/M_X$ and
+$\epsilon\le C_0 L/(C_0 L M_X)=1/M_X$. Thus $w^{(j)}:=w[j\dots j+L-1]\in\Sigma_{b_X}(L)$,
+where $b_X:=2/q_k$ in case~(b) and $b_X:=\beta+2/L$ in case~(c). Because all states
+$x_j$ ($j\in J(X)$) are distinct integers bounded by $HX<2HX\le q^L$,
+Lemma~\ref{lem:injectivity}(1) implies $j\mapsto w^{(j)}$ is injective on $J_4$,
+whence $|J_4|\le |\Sigma_{b_X}(L)|$.
+\end{enumerate}
+
+In case~(b) ($H=p_1/p_0$), $L+1\le q_k$, so Lemma~\ref{lem:ostrowski}(1) gives
+$N_{2/q_k}(L+1)\le 4$. By part~(1), $|J_4|\le |\Sigma_{2/q_k}(L)|\le 4(L+1)\cdot 2^4=64(L+1)$.
+Since $L\asymp_H \ln X$, summing $|J_1|+\cdots+|J_4|$ yields
+\[
+ N(X)\;\le\; L + C_0 H L q_k + q_k L\log_{p_1/p_0}(HX) + 64(L+1) \;\ll_H\; q_k L^2.
+\]
+From $\|a\theta\|\gg a^{-\mu_*}$ we have $q_k\ll q_{k-1}^{\mu_*}\le L^{\mu_*}$,
+so $N(X)\ll_H (\ln X)^{\mu_*+2}$ for large~$X$. Putting $X=g(j)$ and using
+$j+1\le N(g(j))$ yields $\ln g(j)\gg_H j^{1/(\mu_*+2)}$. Along the sequence
+$X_k:=q^{q_k-1}/(2H)$, we have $L_k=q_k-1$, so $L_k+1=q_k$ and $N(X_k)\ll_H q_k^3$;
+setting $j_k:=N(X_k)$ (so $j_k\to\infty$), monotonicity of~$g$ forces $g(j_k)>X_k$,
+whence $\ln g(j_k)\gg_H q_k\gg_H j_k^{1/3}$.
+
+In case~(c) ($p_1/p_0<H<(p_1/p_0)^2$, $\beta=\log_{p_1/p_0}H-1\in(0,1)$),
+$b_X=\beta+2/L<1$ for large $X$, and Lemma~\ref{lem:ostrowski}(2) yields
+$N_{b_X}(L+1)\le \beta L + O_{\theta,\mu_*}(L^{1-1/\mu_*})$. By part~(1),
+\[
+ |J_4|\;\le\; 4(L+1)2^{\beta L + O(L^{1-1/\mu_*})}
+ \;\le\; X^{\beta/\log_2 q}\exp\!\bigl(C'_H(\ln X)^{1-1/\mu_*}\bigr)
+\]
+for large~$X$, which dominates $|J_1|+|J_2|+|J_3|=O_H(L^3)$, so writing
+$\alpha:=\beta/\log_2 q$ gives
+\[
+ N(X)\;\le\; X^{\alpha}\exp\!\bigl(C''_H(\ln X)^{1-1/\mu_*}\bigr).
+\]
+Finally, set $u:=\ln g(j)$ (for sufficiently large~$j$); substituting $X=g(j)$
+into $j+1\le N(X)$ gives $\ln(j+1)\le \alpha u + C''_H u^{1-1/\mu_*}$. Notice that
+either $u\ge (2/\alpha)\ln j$ (so $g(j)\ge j^{2/\alpha}\ge j^{1/\alpha}$), or
+$u<(2/\alpha)\ln j$, in which case $u^{1-1/\mu_*}$ is bounded by its value at
+$(2/\alpha)\ln j$, yielding
+\[
+ \alpha u \;\ge\; \ln j - C''_H\bigl((2/\alpha)\ln j\bigr)^{1-1/\mu_*}.
+\]
+Hence in both cases we obtain
+\[
+ g(j)\;\ge\; j^{(\log_2 q)/\beta}\exp\!\bigl(-C_H(\ln j)^{1-1/\mu_*}\bigr).
+\]
+\end{itemize}
+\end{proof}
+
+\begin{remark}[$H_{\mathrm{bij}}$ versus cycle exclusion on $5x+1$]\label{rem:5x1}
+Combining the entropy bound $|\Sigma_b(L)|\le 2^{b L+o(L)}$ ($L=1+\lfloor\log_q M\rfloor$)
+with Lemma~\ref{lem:matveev} ($m\ll t^{\mu+1}$) excludes sufficiently long cycles
+for any fixed $H<(p_1/p_0)^{1+\min(1,(\log_2 q)/(\mu+1))}=:H_{\mathrm{excl}}$.
+This asymptotic threshold $H_{\mathrm{excl}}$ can be strictly smaller than
+$H_{\mathrm{bij}}$. For $(p_0,q,p_1,c_0,c_1)=(1,2,5,0,1)$, where $\theta=\log_5 2<1/2$
+and $H_{\mathrm{bij}}=5\cdot 2=10$, the map $T(x)=x/2$ ($x$ even) or $(5x+1)/2$
+($x$ odd) admits two genuine minimal positive cycles of period $t=7$ and $s=3$
+($2^7-5^3=3$):
+\[
+ 13\to 33\to 83\to 208\to 104\to 52\to 26\to 13 \qquad (m=13,\ M=208,\ M/m=16),
+\]
+\[
+ 17\to 43\to 108\to 54\to 27\to 68\to 34\to 17 \qquad (m=17,\ M=108,\ M/m\approx 6.353).
+\]
+In particular, $108/17<10=H_{\mathrm{bij}}$ demonstrates directly that
+$H_{\mathrm{bij}}$ marks the non-adjacent dimer regime rather than a universal
+cycle-exclusion bound.
+\end{remark}
+
+\section{Effective Salikhov Bound and Collatz Cycles with \texorpdfstring{$M/m>3.711$}{M/m > 3.711}}\label{sec:collatz}
+
+We now specialize to $(p_0,q,p_1,c_0,c_1)=(1,2,3,0,1)$ and write
+$\lambda=\log_2 3$, $\theta=1/\lambda$, $\Theta_1=\ln(4/3)$, and $\Theta_2=\ln(9/8)$.
+Following Salikhov~\cite{Salikhov2007}, for each integer $n\ge 1$ define
+\[
+ P(x):=(x-28)(x-42)(x-30)(x-40)(x-35)^2,
+ \qquad
+ R_n(x):=\frac{P(x)^n}{[x(70-x)]^{2n+1}},
+\]
+the two integrals $\omega_{1,n}:=\int_{35}^{40} R_n(x)\,dx$ and
+$\omega_{2,n}:=\int_{40}^{42} R_n(x)\,dx$, and the common denominator
+\[
+ D_k:=\mathrm{lcm}(1,2,\ldots,k),\qquad
+ C_n:=35\cdot 2^{n+1}D_{2n}.
+\]
+
+\begin{lemma}[Explicit Salikhov integrals]\label{lem:salikhov-explicit}
+For each $n\ge 1$, there exist integers $r_n,p_{1,n},p_{2,n}$ such that
+$C_n\omega_{i,n}=r_n\Theta_i-p_{i,n}$ for $i=1,2$. Moreover, for $n\ge 2^{14}$,
+\begin{equation}\label{eq:salikhov-explicit}
+ 0<r_n<2e^{An},\qquad
+ |C_n\omega_{i,n}|<e^{-Bn},\qquad
+ A=11.7131,\quad B=2.8145.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Symmetry around $x=35$ gives the partial fraction decomposition
+\[
+ R_n(x)=Q(x)+\sum_{i=1}^{2n+1}a_{i,n}\bigl(x^{-i}+(70-x)^{-i}\bigr),
+ \qquad \deg Q\le 2n-2,
+\]
+with $Q\in\Z[x]$ because $x(70-x)$ is monic up to sign, and
+$a_{i,n}=[x^d]P(x)^n(70-x)^{-2n-1}$ where $d=2n+1-i$. Writing $P(x)$ as the
+product of $x^2-70x+a$ for $a\in\{1176,1200,1225\}$, inspecting the coefficients
+of $P(x)$ gives $v_p([x^k]P(x))\ge 4-k$ ($p=5,7$), $\ge 2-k$ ($p=3$), and
+$\ge 7-3k$ ($p=2$) for $0\le k\le 6$. Subadditivity under multiplication transfers
+these bounds to $v_p([x^j]P(x)^n)\ge 4n-j, 4n-j, 2n-j, 7n-3j$. Convolving with
+$(70-x)^{-2n-1}=\sum_{m\ge 0}\binom{2n+m}{m}70^{-(2n+1+m)}x^m$ (note $70=2\cdot 5\cdot 7$)
+yields $v_p(a_{i,n})\ge i-2$ ($p=5,7$), $\ge i-1$ ($p=3$), and $\ge 3i-4-n$ ($p=2$),
+with no other primes in the denominator. Hence $C_n a_{i,n}$ is an integer
+multiple of $840^{i-1}D_{2n}$ for every $1\le i\le 2n+1$.
+
+Setting $r_n=C_n a_{1,n}\in\Z$, the $i=1$ term contributes
+$r_n\ln\bigl(\frac{x(70-x_0)}{x_0(70-x)}\bigr)$ on $[x_0,x]$ (giving $\Theta_1$ on
+$[35,40]$ and $\Theta_2$ on $[40,42]$). For $i\ge 2$, the endpoint denominators
+from $\{28,30,35,40,42\}$ divide $840$, the $i-1$ factor is cleared by $D_{2n}$,
+and the symmetric poles cancel at $x=35$; the integral of $Q(x)$ has denominators
+dividing $D_{2n}$. Thus $p_{1,n},p_{2,n}\in\Z$.
+
+Substituting $w=(x-35)^2$ puts $R_n(x)=V(w)^n/(1225-w)$ with
+$V(w)=w(w-25)(w-49)/(1225-w)^2$. Differentiating gives
+$V'(w)=N_1(w)/(1225-w)^3$, where
+\[
+ N_1(w)=-w^3+3675w^2-180075w+1500625,\qquad
+ N_1'(w)=-3(w^2-2450w+60025).
+\]
+On $[0,24]$, $w^2-2450w+60025\ge 24^2-2450\cdot 24+60025=1801>0$ so $N_1'<0$,
+while on $[24,25]$, $N_1(w)\le -24^3+3675\cdot 25^2-180075\cdot 24+1500625=-538124<0$.
+Since $N_1(10.634)>0>N_1(10.635)$, $V$ is strictly unimodal on $[0,25]$ with its
+unique maximizer $w_1\in(10.634,10.635)$, giving
+$V(w_1)<\frac{10.635(25-10.634)(49-10.634)}{(1225-10.635)^2}<0.0039749<0.003975$
+and $\min_{[3.26^2,3.27^2]}V=\min\bigl(V(3.26^2),V(3.27^2)\bigr)>0.003974>0.00394$.
+Similarly, on $[25,49]$ we have $w^2-2450w+60025\le 25^2-2450\cdot 25+60025=-600<0$,
+so $N_1'>0$; since $N_1(38.92)<0<N_1(38.93)$, the unique minimizer $w_2\in(38.92,38.93)$
+satisfies $|V(w_2)|<\frac{38.93(38.93-25)(49-38.92)}{(1225-38.93)^2}<0.003886<0.00391$.
+This establishes purely algebraically (and Module~5 independently cross-checks
+on $49{,}000$ rational cells) that
+\begin{equation}\label{eq:salikhov-v}
+ \sup_{[0,25]}V<0.003975,\qquad
+ \sup_{[25,49]}|V|<0.00391,\qquad
+ \inf_{[(3.26)^2,(3.27)^2]}V>0.00394.
+\end{equation}
+Thus $|\omega_{i,n}|\le(5/1176)(0.003975)^n$. For $a_{1,n}$, Cauchy's integral on
+$|z|=25$ notes that $|z-a|/|70-z|$ attains its maximum at $z=-25$ for $a\in\{28,30\}$
+(since $\frac{d}{d\operatorname{Re}z}|z-a|^2/|70-z|^2$ has the sign of
+$25^2-70a<0$ on $|z|=25$), while the remaining factors in $P(z)$ also maximize
+at $-25$ and $|70-z|\ge 45$, giving
+\[
+ |a_{1,n}|\le\frac{1}{45}\left(\frac{P(-25)}{25^2\,95^2}\right)^n.
+\]
+Positivity follows from the residue change of variables $z=x/(70-x)$: defining
+$F(z)=\prod_{a\in(28,30,35,35,40,42)}((70-a)z+a)$ and extracting the even coefficient
+via $z\mapsto -z$ yields
+\begin{equation}\label{eq:salikhov-pos}
+ a_{1,n}=70^{-4n-1}[z^{2n}]\left(\frac{F(z)}{(1-z)^2}\right)^n>0,
+ \qquad
+ \frac{a_{1,n+1}}{a_{1,n}}\ge\frac{3F(0)}{70^4}>1.
+\end{equation}
+Summing the two unconditional inequalities $\theta(x)<1.001093x$ and
+$\psi(x)-\theta(x)<1.001093\sqrt{x}+3x^{1/3}$ of Schoenfeld~\cite[Theorem~$6^*$]{Schoenfeld1976}
+yields $\psi(x)\le 1.001093(x+\sqrt{x})+3x^{1/3}<1.01x$ for $x\ge 2^{15}$, so
+$D_{2n}=e^{\psi(2n)}<e^{2.02n}$ for $n\ge 2^{14}$. Rational bounds on the
+exponentials give $2.02+\ln(2\cdot 0.003975)<-2.8145=-B$ and
+$2.02+\ln(2P(-25)/(25^2\,95^2))<11.7131=A$, proving~\eqref{eq:salikhov-explicit}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:collatz-main}]
+(1) Write $h_1=2t-3s>0$ and $h_2=t-2s<0$ so $\Lambda=t\ln 2-s\ln 3=h_1\Theta_1+h_2\Theta_2$.
+Note $|h_1|+|h_2|=t-s<t$, and $\lambda>11/7$ gives $|h_2|<3h_1$. From~\eqref{eq:salikhov-v},
+$\omega_{1,n}\ge (0.00394)^n/122500$ and
+$|\omega_{2,n}|/\omega_{1,n}\le(245000/1176)(391/394)^n<1/6$ for $n\ge 1024$.
+Defining $W_n:=(h_1\omega_{1,n}+h_2\omega_{2,n})/a_{1,n}$, we have
+\[
+ \frac{h_1\omega_{1,n}}{2a_{1,n}}<W_n<\frac{3h_1\omega_{1,n}}{2a_{1,n}}.
+\]
+Since $\omega_{1,n+1}\le 0.003975\,\omega_{1,n}$ and $a_{1,n+1}>a_{1,n}$
+by~\eqref{eq:salikhov-pos}, $W_{n+1}<W_n$. If $J_n:=h_1 p_{1,n}+h_2 p_{2,n}=0$,
+then $\Lambda=W_n$; hence at least one of $J_n,J_{n+1}$ is a nonzero integer.
+Taking $n=\lceil\ln(2t)/B\rceil\ge 2^{14}$ (for $t\ge 2^{70000}$) and selecting
+$j\in\{n,n+1\}$ with $|J_j|\ge 1$,~\eqref{eq:salikhov-explicit} gives
+$|r_j\Lambda-J_j|\le t e^{-Bj}\le 1/2$, whence
+\[
+ \Lambda \ge \frac{1}{2r_j} > \frac{1}{4}e^{-A(n+1)}
+ \ge \exp\!\left(-\frac{A}{B}\ln t-\Bigl(\frac{A}{B}+2\Bigr)\ln 2-2A\right)
+ > t^{-4.1624}.
+\]
+
+(2) Suppose $M/m\le 3711/1000=3.711$ on a positive Collatz cycle distinct
+from $\{1,2\}$ (so $m>1$).
+By Ba\v{r}ina's verification~\cite{Barina2025}, $k:=\lfloor\log_2 m\rfloor\ge 71$.
+Put $L=k+3$; then $2^L>M-m$ and the local $+1$ correction in $[m,Hm]$ satisfies
+$\epsilon<2^{-60}$. Set $b=\log_3(3.711)-1+2^{-60}<1-\theta$.
+
+To bound $N_b(n)$ uniformly over all phases $\phi\in[0,1)$ and lengths $n\ge 1$,
+take a reduced rational approximation $a/d$ to $\theta$ with $\gcd(a,d)=1$ and
+partition $\{0,\ldots,n-1\}$ into $\lfloor n/d\rfloor$ full blocks of length~$d$
+and one remainder block of length $r=n\bmod d<d$. On any block of length $m\le d$
+starting at phase $\phi'$, the rotation error $i(\theta-a/d)$ ($0\le i<m$) has
+constant sign and magnitude at most $(d-1)|\theta-a/d|$. Thus every visit
+$\{\phi'-i\theta\}\in[0,b]$ corresponds to a visit of the rational rotation
+$\psi_i=\{\phi'-i a/d\}\in\phi'+\frac{1}{d}\Z\pmod 1$ to a fixed one-sided
+widened arc $\mathcal{A}$ of length $b+(d-1)|\theta-a/d|$. Whenever
+$d\bigl(b+(d-1)|\theta-a/d|\bigr)<J$, $\mathcal{A}$ contains at most $J$
+consecutive points of $\phi'+\frac{1}{d}\Z\pmod 1$, so the visit indicators
+$\mathbf{1}_{\{\psi_i\in\mathcal{A}\}}$ ($0\le i<m$) are dominated pointwise by
+a cyclic translate $i\mapsto f_{(i+i_0)\bmod d}$ of the $d$-periodic marking
+sequence $f_i:=\mathbf{1}_{\{(-ia\bmod d)<J\}}$. Each full block contributes
+exactly $\sum_{i=0}^{d-1}f_i=J=\rho d$ (with $\rho=J/d$). Defining the centered
+prefix sums $S_u:=\sum_{i=0}^{u-1}(d f_i-J)$ ($0\le u\le d$, noting $S_0=S_d=0$),
+any cyclic remainder block of length~$r$ satisfies
+\[
+ d\sum_{i=0}^{r-1} f_{(i+i_0)\bmod d}-r J
+ = S_{(i_0+r)\bmod d}-S_{i_0}
+ \le \max_{0\le u\le d}S_u - \min_{0\le u\le d}S_u,
+\]
+even when $i_0+r>d$ because $S_d=S_0=0$. Dividing by~$d$ and summing over all
+blocks yields $N_b(n)\le \rho n+c$ whenever $\max S_u-\min S_u<c d$. Module~5 of
+\texttt{Symbolic\_Rigidity\_Verifier.py} certifies $d(b+(d-1)|\theta-a/d|)<J$
+and the exact centered prefix-sum spans for
+$(a,d,J)=(665,1054,205)$ ($4171<4\cdot 1054$, so $c=4$) and
+$(a,d,J)=(31867,50508,9779)$ ($279337<6\cdot 50508$, so $c=6$). Taking
+$n=L+1=k+4$ in $t=p_w^{\mathrm{cyc}}(L)\le|\Sigma_b(L)|\le 4(L+1)2^{N_b(L+1)}$
+from Lemma~\ref{lem:injectivity}(2) and Theorem~\ref{thm:narrow-general}(1)
+gives the two explicit uniform inequalities
+\begin{equation}\label{eq:grid-collatz}
+ \log_2 t \le \rho(k+4)+c+\log_2(4(k+4)),
+ \qquad (\rho,c)\in\Bigl\{\Bigl(\frac{205}{1054},4\Bigr),\,\Bigl(\frac{9779}{50508},6\Bigr)\Bigr\}.
+\end{equation}
+Since $m\ge 2^{71}$ and $0<\Lambda=t\ln 2-s\ln 3<s/(3m)$, dividing by
+$s\ln 2$ gives
+\[
+ \lambda < \frac{t}{s} < \frac{\ln 3}{\ln 2}+\frac{1}{3m\ln 2} < 2,
+\]
+since $\ln 3 + 1/(3\cdot 2^{71}) < 2\ln 2$ is verified rationally in Module~5.
+\begin{itemize}
+\item If $t\ge 2^{70000}$, part~(1) and~\eqref{eq:cycle-product} yield
+$m<t^{5.1624}/3$. Applying the second pair in~\eqref{eq:grid-collatz} with
+$u=\log_2 t\ge 70000$ gives
+$(1-5.1624\rho)u<4\rho+6+\log_2(4(5.1624u+4))$, which fails at $u=70000$ where
+the derivative of the right-hand side is already $<1-5.1624\rho$.
+\item If $t<2^{70000}$, let $p/q$ be $t/s$ in lowest terms ($p\le t$, $q\le s$).
+Using $140{,}096$-bit dyadic interval arithmetic,
+\texttt{Symbolic\_Rigidity\_Verifier.py} certifies that every one of the
+$20{,}522$ upper convergents $p/q$ of $\lambda$ with $p<2^{70000}$ satisfies
+$a_{\mathrm{next}}+2\le 2p$ (maximum partial quotient $59{,}599$). Hence
+$p/q-\lambda>1/((a_{\mathrm{next}}+2)q^2)\ge 1/(2pq^2)$ for upper convergents,
+while Legendre's criterion gives $p/q-\lambda\ge 1/(2q^2)$ otherwise. In both
+cases $\Lambda=s\ln 2(p/q-\lambda)>\ln 2/(4t^2)$, so $m<t/(3\Lambda)<2t^3$
+and $k<1+3\log_2 t$. The first pair in~\eqref{eq:grid-collatz} contradicts this
+for all $k\ge 110$, while for $71\le k<110$ it yields $t<2^{36}$. Yet the
+unimodular Farey bracket
+\[
+ \frac{103768467013}{65470613321}<\lambda<\frac{10439860591}{6586818670}
+\]
+combined with $0<t/s-\lambda<1/(3\cdot 2^{71}\ln 2)$ forces $t>s>2^{36}$, a
+contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+Because the proof of Theorem~\ref{thm:collatz-main} establishes $m<t^{5.1624}/3$
+for $t\ge 2^{70000}$ and $t>2^{36}$ with $m<2t^3<t^{5.1624}$ for $t<2^{70000}$
+(since $1+3\log_2 t<5.1624\log_2 t$ for all $t>2^{36}$), we obtain an
+unconditional, constant-free ceiling $m<t^{5.1624}$ valid for \emph{every}
+nontrivial Collatz cycle. Combining this with Theorem~\ref{thm:uncertainty}
+and Proposition~\ref{prop:local-minima} removes all unspecified Matveev constants:
+
+\begin{corollary}[Explicit constant-free Collatz complexity and local-minima bounds]\label{cor:collatz-explicit}
+Every nontrivial positive cycle ($m>1$) of the classical shortcut Collatz map of
+minimal period $t$, dynamic range $M/m$, itinerary $w\in\{0,1\}^t$, and
+local-minima count $K_{\min}$ satisfies $m<t^{5.1624}$ and
+\begin{align}
+ \bigl(\gamma(w)+1\bigr)\bigl(1+\log_2(M/m)+5.1624\log_2 t\bigr) &\;>\; t,
+ \label{eq:collatz-attractor-explicit}\\
+ 2K_{\min}\bigl(\log_2(M/m)+5.1624\log_2 t\bigr) &\;>\; t-2,
+ \label{eq:collatz-minima-explicit}
+\end{align}
+where $g(w)\ge z(w)\ge\gamma(w)$.
+\end{corollary}
+
+\subsection{Audit Architecture and Independent Cross-Verification}\label{subsec:audit}
+
+To ensure that Theorem~\ref{thm:collatz-main}(2) can be audited independently of
+any single implementation, we separate the proof into a computer-free analytic
+core and two minimal, deterministic integer certificates:
+\begin{enumerate}
+\item \emph{Computer-free core.}
+Theorems~\ref{thm:uncertainty}--\ref{thm:narrow-general},
+Proposition~\ref{prop:local-minima}, Lemma~\ref{lem:salikhov-explicit}, and
+Theorem~\ref{thm:collatz-main}(1) require no computer calculation: the integral
+bounds~\eqref{eq:salikhov-v} follow from the cubic numerator $N_1(w)$ of $V'(w)$,
+and all scalar logarithmic inequalities follow from truncating
+$\ln\frac{1+z}{1-z}=2\sum_{j\ge 0}\frac{z^{2j+1}}{2j+1}$ after a few rational terms.
+\item \emph{Finite certificate C1 (two convergent grids of $\theta=\ln 2/\ln 3$).}
+The $9$th and $11$th continued-fraction convergents
+$a/d\in\{665/1054,\,31867/50508\}$ of $\theta$ satisfy
+$3^{665}>2^{1054}$ and $3^{31867}>2^{50508}$ in exact integer arithmetic.
+Evaluating the $d$-step centered prefix sums $S_u$ ($0\le u\le d$) yields
+$(\min S_u,\max S_u)=(-845,3326)$ (span $4171<4\cdot 1054$) for
+$(a,d,J)=(665,1054,205)$, whereas $(a,d,J)=(31867,50508,9779)$ gives
+$(-53627,225710)$ (span $279337<6\cdot 50508$).
+\item \emph{Finite certificate C2 ($20{,}522$ upper convergents of $\lambda=\log_2 3$).}
+Expanding $\lambda=[a_0;a_1,a_2,\ldots]$ until the first convergent numerator
+exceeding $2^{70000}$ terminates at $k=41{,}044$, where
+$\operatorname{bitlen}(p_{41043})=70{,}000$ and
+$\operatorname{bitlen}(p_{41044})=70{,}002$. Verifying $a_{2j}+2\le 2p_{2j-1}$
+for $1\le j\le 20{,}522$ certifies all upper convergents below $2^{70000}$.
+\end{enumerate}
+
+In \texttt{Symbolic\_Rigidity\_Verifier.py}, Module~5 and Module~6 verify C1 and
+C2 via two mathematically independent pipelines using only Python's native
+arbitrary-precision integers:
+\begin{itemize}
+\item \emph{Engine~1 (Module~5):} encloses $\ln 2=2\operatorname{atanh}(1/3)$
+and $\ln(3/2)=2\operatorname{atanh}(1/5)$ at $140{,}096$-bit dyadic precision,
+checks~\eqref{eq:salikhov-v} on $49{,}000$ interval cells, and computes the
+cyclic prefix-sum spans in $O(d)$ integer operations.
+\item \emph{Engine~2 (Module~6, independent audit):} derives $\ln 2$ and $\ln 3$
+from the distinct Machin-type identities
+\begin{gather*}
+ \ln 2 = 14\operatorname{atanh}\tfrac{1}{31}+10\operatorname{atanh}\tfrac{1}{49}+6\operatorname{atanh}\tfrac{1}{161},\\
+ \ln 3 = 22\operatorname{atanh}\tfrac{1}{31}+16\operatorname{atanh}\tfrac{1}{49}+10\operatorname{atanh}\tfrac{1}{161}
+\end{gather*}
+(certified algebraically by $(16/15)^7(25/24)^5(81/80)^3=2$ and
+$(16/15)^{11}(25/24)^8(81/80)^5=3$) at $140{,}256$-bit precision, enforces the
+unimodular invariant $p_k q_{k-1}-p_{k-1}q_k=(-1)^{k-1}$ at all $41{,}045$ steps,
+verifies $3^{665}>2^{1054}$ and $3^{31867}>2^{50508}$ directly by integer
+exponentiation, checks~\eqref{eq:salikhov-v} via the cubic derivative $N_1(w)$,
+and brute-forces all $1054^2$ cyclic sub-blocks on the first grid.
+\end{itemize}
+Both engines produce identical partial quotients $(a_0,\ldots,a_{41044})$.
+Table~\ref{tab:checkpoints} records deterministic checkpoints and the SHA-256
+digest of the comma-separated ASCII sequence $a_0,a_1,\ldots,a_{41044}$,
+enabling a $20$-line independent check in any computer algebra system.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Deterministic audit checkpoints for the continued fraction $\log_2 3=[a_0;a_1,\ldots,a_{41044}]$.}\label{tab:checkpoints}
+\vspace{4pt}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+Index $k$ & $a_k$ & $\operatorname{bitlen}(p_k)$ & $\operatorname{bitlen}(q_k)$ & Role / invariant \\
+\midrule
+$0$ & $1$ & $1$ & $1$ & $p_0/q_0=1/1<\log_2 3$ \\
+$9$ & $23$ & $15$ & $14$ & $\theta$-grid $q_8/p_8=665/1054$ ($a_{\mathrm{next}}=23$) \\
+$11$ & $2$ & $17$ & $17$ & $\theta$-grid $q_{10}/p_{10}=31867/50508$ \\
+$16$ & $4$ & $27$ & $26$ & Post-Eliahou step ($p_{15}=17{,}087{,}915$, $a_{15}=1$) \\
+$100$ & $2$ & $161$ & $161$ & Upper-convergent check $j=50$ \\
+$1{,}000$ & $1$ & $1{,}741$ & $1{,}740$ & Upper-convergent check $j=500$ \\
+$10{,}000$ & $1$ & $17{,}092$ & $17{,}091$ & Upper-convergent check $j=5{,}000$ \\
+$21{,}150$ & $59{,}599$ & $36{,}073$ & $36{,}072$ & Maximum partial quotient on $0\le k\le 41{,}044$ \\
+$41{,}044$ & $4$ & $70{,}002$ & $70{,}002$ & Cutoff ($\operatorname{bitlen}(p_{41043})=70{,}000$; $20{,}522$ upper convs.) \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\textbf{Top-$5$ $(a_k,k)$:} $(59599,21150),\ (24477,18287),\ (9053,25719),\ (8228,4312),\ (7379,11589)$} \\
+\multicolumn{5}{@{}l@{}}{\textbf{SHA-256($a_0,\ldots,a_{41044}$):} \texttt{82f061a92f5c10dbdf5bfed32a61cb1946a6b0cba9ecde987c588e39b5b940d0}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{BakerWustholz1993}
+A.~Baker and G.~W\"ustholz,
+\emph{Logarithmic forms and group varieties},
+J. Reine Angew. Math. \textbf{442} (1993), 19--62.
+
+\bibitem{Barina2025}
+D.~Ba\v{r}ina,
+\emph{Improved verification limit for the convergence of the Collatz conjecture},
+J. Supercomput. \textbf{81} (2025), article 810.
+\url{https://doi.org/10.1007/s11227-025-07337-0}.
+
+\bibitem{Baryshnikov1995}
+Y.~Baryshnikov,
+\emph{Complexity of trajectories in rectangular billiards},
+Comm. Math. Phys. \textbf{174} (1995), 43--56.
+
+\bibitem{Bedaride2003}
+N.~B\'edaride,
+\emph{Billiard complexity in rational polyhedra},
+Regul. Chaotic Dyn. \textbf{8} (2003), 97--104.
+
+\bibitem{BondarevaLuchinSalikhov2018}
+I.~V. Bondareva, M.~Yu. Luchin, and V.~Kh. Salikhov,
+\emph{Symmetrized polynomials in a problem of estimating of the irrationality measure of number $\ln 3$},
+Chebyshevskii Sb. \textbf{19} (2018), no.~1, 15--25.
+\url{https://doi.org/10.22405/2226-8383-2018-19-1-15-25}.
+
+\bibitem{Eliahou1993}
+S.~Eliahou,
+\emph{The $3x+1$ problem: new lower bounds on nontrivial cycle lengths},
+Discrete Math. \textbf{118} (1993), 45--56.
+
+\bibitem{Hercher2023}
+C.~Hercher,
+\emph{There are no Collatz $m$-cycles with $m\le 91$},
+J. Integer Seq. \textbf{26} (2023), article 23.3.5.
+
+\bibitem{KempaPrezza2018}
+D.~Kempa and N.~Prezza,
+\emph{At the roots of dictionary compression: string attractors},
+in Proc. 50th ACM STOC (2018), 827--840.
+
+\bibitem{KociumakaNavarroPrezza2021}
+T.~Kociumaka, G.~Navarro, and N.~Prezza,
+\emph{Toward a definitive compressibility measure for repetitive sequences},
+IEEE Trans. Inform. Theory \textbf{69} (2023), 2074--2092.
+
+\bibitem{Lothaire2002}
+M.~Lothaire,
+\emph{Algebraic Combinatorics on Words},
+Cambridge Univ. Press, 2002.
+
+\bibitem{Matveev2000}
+E.~M. Matveev,
+\emph{An explicit lower bound for a homogeneous rational linear form in logarithms of algebraic numbers. II},
+Izv. Math. \textbf{64} (2000), 1217--1269.
+
+\bibitem{Rhin1987}
+G.~Rhin,
+\emph{Approximants de Pad\'e et mesures effectives d'irrationalit\'e},
+in \emph{S\'emin. Th\'eor. Nombres, Paris 1985--86}, Progr. Math. \textbf{71},
+Birkh\"auser, Boston (1987), 155--164.
+
+\bibitem{Rytter2003}
+W.~Rytter,
+\emph{Application of Lempel--Ziv factorization to the approximation of grammar-based compression},
+Theoret. Comput. Sci. \textbf{302} (2003), 211--222.
+
+\bibitem{Salikhov2007}
+V.~Kh. Salikhov,
+\emph{On the irrationality measure of $\ln 3$},
+Dokl. Math. \textbf{76} (2007), no.~3, 955--957.
+
+\bibitem{Schoenfeld1976}
+L.~Schoenfeld,
+\emph{Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II},
+Math. Comp. \textbf{30} (1976), 337--360.
+
+\bibitem{SimonsDeWeger2005}
+J.~Simons and B.~de Weger,
+\emph{Theoretical and computational bounds for $m$-cycles of the $3n+1$-problem},
+Acta Arith. \textbf{117} (2005), 51--70.
+
+\bibitem{Steiner1978}
+R.~P. Steiner,
+\emph{A theorem on the Syracuse problem},
+in \emph{Proc. 7th Manitoba Conf. Numerical Mathematics and Computing (1977)},
+Congr. Numer. \textbf{20} (1978), 553--559.
+
+\bibitem{WagnerFischer1974}
+R.~A. Wagner and M.~J. Fischer,
+\emph{The string-to-string correction problem},
+J. ACM \textbf{21} (1974), 168--173.
+
+\bibitem{Weaver145}
+L.~Weaver,
+\emph{Source counts and additive expansion for narrow Collatz cycles},
+preprint, 2026. \url{https://rstation.ai/problems/collatz/papers/145/v1}.
+
+\bibitem{Weaver210}
+L.~Weaver,
+\emph{Odd heights of positive Collatz cycles},
+preprint, 2026. \url{https://rstation.ai/problems/collatz/papers/210/v1}.
+
+\bibitem{Weaver223}
+L.~Weaver,
+\emph{Exact first exit from the Collatz starting band through the critical horizon},
+preprint, 2026. \url{https://rstation.ai/problems/collatz/papers/223/v1}.
+
+\end{thebibliography}
+
+\end{document}

@@ -17,5 +17,5 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run rational certificate verification
-        run: python anc/Symbolic_Rigidity_Verifier.py
+      - name: Run 6-module rational certificate & dual-engine audit
+        run: python Symbolic_Rigidity_Verifier.py
